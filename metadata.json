@@ -1,0 +1,6 @@
+{
+  "name": "Yazım Kâşifi",
+  "description": "2. sınıf Türkçe yazım kuralları eğitim oyunu, sesli geri bildirim ve etkileşimli sözlük uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
