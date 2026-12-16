@@ -123,7 +123,8 @@ fun TimeRushGameScreen(
     getSmartWords: (count: Int, levelFilter: Int?) -> List<WordItem>,
     onRecordResult: (wordId: Int, isCorrect: Boolean, starsEarned: Int) -> Unit,
     onPlaySound: (SoundType) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    allWords: List<WordItem> = WordsData.words
 ) {
     var selectedDuration by remember { mutableStateOf<Int?>(null) }
     var sessionSeed by remember { mutableIntStateOf(0) }
@@ -147,7 +148,7 @@ fun TimeRushGameScreen(
     fun startGame(duration: Int) {
         onPlaySound(SoundType.POP)
         val selected = getSmartWords(50, null).ifEmpty {
-            WordsData.words.shuffled().take(50)
+            allWords.shuffled().take(50)
         }
         selectedDuration = duration
         sessionSeed += 1

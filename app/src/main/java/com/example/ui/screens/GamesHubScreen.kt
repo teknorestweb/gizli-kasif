@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.example.data.WordsData
 import com.example.model.AppConstants
 import com.example.model.GameModeInfo
+import com.example.model.GameType
 import com.example.ui.components.MascotWelcomeCard
 import com.example.ui.components.VersionFooter
 import com.example.ui.theme.AmberContainer
@@ -60,7 +61,7 @@ import com.example.ui.theme.AmberOnContainer
 @Composable
 fun GamesHubScreen(
     playerName: String,
-    equippedCostumeId: String = "default",
+    equippedCostumeId: String = AppAppearanceState.equippedCostume,
     onMascotTap: () -> Unit,
     onPlayNowClick: () -> Unit,
     onAdventureClick: () -> Unit,
@@ -84,7 +85,7 @@ fun GamesHubScreen(
             item {
                 MascotWelcomeCard(
                     playerName = playerName,
-                    equippedCostumeId = equippedCostumeId,
+                    equippedCostumeId = AppAppearanceState.equippedCostume,
                     onMascotTap = onMascotTap,
                     onPlayNowClick = onPlayNowClick
                 )
@@ -107,7 +108,7 @@ fun GamesHubScreen(
                             color = MaterialTheme.colorScheme.onBackground
                         )
                         Text(
-                            text = "8 eğlenceli yazım macerası seni bekliyor!",
+                            text = "10 eğlenceli yazım macerası seni bekliyor!",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -172,14 +173,25 @@ private fun GameModePreviewCard(
         label = "card_3d_press_${game.id}"
     )
 
+    val isDuel = game.id == GameType.FRIEND_DUEL.id
+    val isPotion = game.id == GameType.POTION_CAULDRON.id
+    val isPlayable = GameType.fromId(game.id) != null
+    val btnStyle = AppAppearanceState.getActiveButtonOption()
+    val cardRadius = btnStyle.cornerRadius.coerceAtLeast(20.dp)
+    val cardShape = RoundedCornerShape(cardRadius)
+
     // 3D Tactile Game Card (border-b-4 active:translate-y-1 active:border-b-0)
     Box(
         modifier = modifier.heightIn(min = 186.dp)
     ) {
         // Thick colorful bottom 3D lip
         Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = game.accentColor.copy(alpha = 0.85f),
+            shape = cardShape,
+            color = when {
+                isDuel -> Color(0xFFB45309)
+                isPotion -> Color(0xFF6B21A8)
+                else -> game.accentColor.copy(alpha = 0.85f)
+            },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = 5.dp)
@@ -191,18 +203,28 @@ private fun GameModePreviewCard(
                 .fillMaxSize()
                 .padding(bottom = 5.dp)
                 .offset(y = pressOffset)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(cardShape)
                 .clickable(
                     interactionSource = interactionSource,
                     indication = ripple(),
                     onClick = onClick
                 )
                 .testTag("game_card_${game.id}"),
-            shape = RoundedCornerShape(24.dp),
-            color = Color.White,
-            border = BorderStroke(2.dp, game.accentColor.copy(alpha = 0.55f))
+            shape = cardShape,
+            color = when {
+                isDuel -> Color(0xFF1E3A8A)
+                isPotion -> Color(0xFF7E22CE)
+                else -> Color.White
+            },
+            border = when {
+                btnStyle.borderColor != null && btnStyle.borderWidth > 0.dp -> {
+                    BorderStroke(btnStyle.borderWidth, btnStyle.borderColor)
+                }
+                isDuel -> BorderStroke(2.5.dp, Color(0xFFFBBF24))
+                isPotion -> BorderStroke(2.5.dp, Color(0xFFE879F9))
+                else -> BorderStroke(2.dp, game.accentColor.copy(alpha = 0.55f))
+            }
         ) {
-            val isPlayable = game.id in 1..8
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -217,14 +239,25 @@ private fun GameModePreviewCard(
                     Surface(
                         shape = CircleShape,
                         color = game.containerColor,
-                        border = BorderStroke(1.5.dp, game.accentColor.copy(alpha = 0.35f)),
+                        border = BorderStroke(
+                            1.5.dp,
+                            when {
+                                isDuel -> Color(0xFFFBBF24)
+                                isPotion -> Color(0xFFD8B4FE)
+                                else -> game.accentColor.copy(alpha = 0.35f)
+                            }
+                        ),
                         modifier = Modifier.size(48.dp)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = game.icon,
                                 contentDescription = null,
-                                tint = game.accentColor,
+                                tint = when {
+                                    isDuel -> Color(0xFFD97706)
+                                    isPotion -> Color(0xFF9333EA)
+                                    else -> game.accentColor
+                                },
                                 modifier = Modifier.size(26.dp)
                             )
                         }
@@ -232,7 +265,12 @@ private fun GameModePreviewCard(
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = if (isPlayable) Color(0xFFD1FAE5) else MaterialTheme.colorScheme.surfaceVariant
+                        color = when {
+                            isDuel -> Color(0xFFFBBF24)
+                            isPotion -> Color(0xFFF3E8FF)
+                            isPlayable -> Color(0xFFD1FAE5)
+                            else -> MaterialTheme.colorScheme.surfaceVariant
+                        }
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -242,13 +280,23 @@ private fun GameModePreviewCard(
                             Icon(
                                 imageVector = if (isPlayable) Icons.Rounded.PlayArrow else Icons.Rounded.LockClock,
                                 contentDescription = null,
-                                tint = if (isPlayable) Color(0xFF047857) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = when {
+                                    isDuel -> Color(0xFF78350F)
+                                    isPotion -> Color(0xFF6B21A8)
+                                    isPlayable -> Color(0xFF047857)
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                },
                                 modifier = Modifier.size(13.dp)
                             )
                             Text(
                                 text = if (isPlayable) "Açık" else "Yakında",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isPlayable) Color(0xFF047857) else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = when {
+                                    isDuel -> Color(0xFF78350F)
+                                    isPotion -> Color(0xFF6B21A8)
+                                    isPlayable -> Color(0xFF047857)
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                }
                             )
                         }
                     }
@@ -260,14 +308,18 @@ private fun GameModePreviewCard(
                     Text(
                         text = game.title,
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = if (isDuel || isPotion) Color.White else MaterialTheme.colorScheme.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
                         text = game.subtitle,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = when {
+                            isDuel -> Color(0xFFDBEAFE)
+                            isPotion -> Color(0xFFF3E8FF)
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -277,12 +329,17 @@ private fun GameModePreviewCard(
 
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = if (isPlayable) Color(0xFF10B981) else game.accentColor
+                    color = when {
+                        isDuel -> Color(0xFFFBBF24)
+                        isPotion -> Color(0xFFE879F9)
+                        isPlayable -> Color(0xFF10B981)
+                        else -> game.accentColor
+                    }
                 ) {
                     Text(
                         text = game.badgeText,
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
-                        color = Color.White,
+                        color = if (isDuel || isPotion) Color(0xFF1E293B) else Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)

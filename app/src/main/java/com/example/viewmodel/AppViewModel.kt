@@ -8,6 +8,7 @@ import com.example.data.WordsData
 import com.example.model.BottomTab
 import com.example.model.DictionaryFilter
 import com.example.model.GameModeInfo
+import com.example.model.GameType
 import com.example.model.LevelProgress
 import com.example.model.SoundType
 import com.example.model.UserProfile
@@ -31,7 +32,10 @@ data class AppUiState(
     val selectedGamePreview: GameModeInfo? = null,
     val activeGameId: Int? = null,
     val isAdventureQuestsOpen: Boolean = false,
+    val isCustomWordsOpen: Boolean = false,
     val isNameDialogVisible: Boolean = false,
+    val allWords: List<WordItem> = WordsData.words,
+    val customWords: List<WordItem> = emptyList(),
     val filteredWords: List<WordItem> = WordsData.words,
     val levelProgressList: List<LevelProgress> = emptyList(),
     val wordsNeedingPractice: List<WordNeedPractice> = emptyList(),
@@ -50,29 +54,39 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val selectedGameFlow = MutableStateFlow<GameModeInfo?>(null)
     private val activeGameIdFlow = MutableStateFlow<Int?>(null)
     private val adventureQuestsOpenFlow = MutableStateFlow(false)
+    private val customWordsOpenFlow = MutableStateFlow(false)
     private val nameDialogFlow = MutableStateFlow(false)
 
     private data class OverlayNavState(
         val gamePreview: GameModeInfo?,
         val activeGameId: Int?,
         val adventureOpen: Boolean,
+        val customWordsOpen: Boolean,
         val showNameDialog: Boolean
     )
 
     val uiState: StateFlow<AppUiState> = combine(
         storage.profileFlow,
+        storage.customWordsFlow,
         currentTabFlow,
-        filterFlow,
-        searchFlow,
-        combine(selectedGameFlow, activeGameIdFlow, adventureQuestsOpenFlow, nameDialogFlow) { game, activeId, adventureOpen, dialog ->
-            OverlayNavState(game, activeId, adventureOpen, dialog)
+        combine(filterFlow, searchFlow) { filter, query -> filter to query },
+        combine(
+            selectedGameFlow,
+            activeGameIdFlow,
+            adventureQuestsOpenFlow,
+            customWordsOpenFlow,
+            nameDialogFlow
+        ) { game, activeId, adventureOpen, customOpen, dialog ->
+            OverlayNavState(game, activeId, adventureOpen, customOpen, dialog)
         }
-    ) { profile, tab, filter, query, overlay ->
-        val (gamePreview, activeGameId, adventureOpen, showNameDialog) = overlay
+    ) { profile, customWords, tab, filterAndQuery, overlay ->
+        val (filter, query) = filterAndQuery
+        val (gamePreview, activeGameId, adventureOpen, customWordsOpen, showNameDialog) = overlay
         soundEngine.isEnabled = profile.soundEnabled
 
+        val combinedWords = WordsData.words + customWords
         val trimmedQuery = query.trim().lowercase(trLocale)
-        val filtered = WordsData.words.filter { word ->
+        val filtered = combinedWords.filter { word ->
             val stat = profile.wordStats[word.id]
             val matchesFilter = when (filter) {
                 DictionaryFilter.ALL -> true
@@ -92,7 +106,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         val levelProgress = (1..3).map { level ->
-            val levelWords = WordsData.words.filter { it.level == level }
+            val levelWords = combinedWords.filter { it.level == level }
             var practiced = 0
             var mastered = 0
             var correctSum = 0
@@ -124,7 +138,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
 
-        val needPractice = WordsData.words.mapNotNull { word ->
+        val needPractice = combinedWords.mapNotNull { word ->
             val stat = profile.wordStats[word.id]
             if (stat != null && stat.wrongCount > 0) {
                 WordNeedPractice(word = word, stat = stat)
@@ -146,7 +160,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             selectedGamePreview = gamePreview,
             activeGameId = activeGameId,
             isAdventureQuestsOpen = adventureOpen,
+            isCustomWordsOpen = customWordsOpen,
             isNameDialogVisible = showNameDialog || !profile.hasCompletedOnboarding,
+            allWords = combinedWords,
+            customWords = customWords,
             filteredWords = filtered,
             levelProgressList = levelProgress,
             wordsNeedingPractice = needPractice,
@@ -200,7 +217,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openGame(game: GameModeInfo) {
         soundEngine.play(SoundType.POP)
-        if (game.id in 1..8) {
+        if (GameType.fromId(game.id) != null) {
             activeGameIdFlow.value = game.id
         } else {
             selectedGameFlow.value = game
@@ -218,6 +235,30 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeAdventureQuests() {
         adventureQuestsOpenFlow.value = false
+    }
+
+    fun openCustomWords() {
+        soundEngine.play(SoundType.POP)
+        customWordsOpenFlow.value = true
+    }
+
+    fun closeCustomWords() {
+        soundEngine.play(SoundType.POP)
+        customWordsOpenFlow.value = false
+    }
+
+    fun addCustomWord(wrong: String, correct: String, level: Int, tip: String) {
+        soundEngine.play(SoundType.DING_DONG)
+        viewModelScope.launch {
+            storage.addCustomWord(wrong, correct, level, tip)
+        }
+    }
+
+    fun deleteCustomWord(wordId: Int) {
+        soundEngine.play(SoundType.POP)
+        viewModelScope.launch {
+            storage.deleteCustomWord(wordId)
+        }
     }
 
     fun claimQuestReward(stars: Int) {
@@ -282,7 +323,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun getSmartPracticeWords(count: Int = 10, levelFilter: Int? = null): List<WordItem> {
         return storage.getSmartPracticeWords(
-            allWords = WordsData.words,
+            allWords = uiState.value.allWords,
             wordStats = uiState.value.profile.wordStats,
             count = count,
             levelFilter = levelFilter

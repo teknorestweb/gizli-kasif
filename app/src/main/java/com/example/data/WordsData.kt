@@ -11,6 +11,7 @@ import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Timer
@@ -150,10 +151,40 @@ object WordsData {
             title = "8. Sesli Dikte",
             subtitle = "Kelimeyi dinle, doğru yazımını seç!",
             description = "Hoparlörden kelimeyi dinle, kulak kesil ve kartlardan doğru yazılanı yakala!",
-            badgeText = "Oyna! • Yeni",
+            badgeText = "Oyna! • Aktif",
             accentColor = Color(0xFF0284C7),
             containerColor = Color(0xFFE0F2FE),
             icon = Icons.AutoMirrored.Rounded.VolumeUp
+        ),
+        GameModeInfo(
+            id = 9,
+            title = "9. Arkadaş Düellosu",
+            subtitle = "2 kişi aynı telefonda karşılıklı yarış!",
+            description = "Telefonu masaya koyun! Üst taraf 180° dönük 2. Oyuncu, alt taraf 1. Oyuncu için hazırlanır. Doğru kelimeye ilk basan puanı kapar!",
+            badgeText = "2 Kişilik • Aktif",
+            accentColor = Color(0xFF1E3A8A),
+            containerColor = Color(0xFFFEF3C7),
+            icon = Icons.Rounded.EmojiEvents
+        ),
+        GameModeInfo(
+            id = 10,
+            title = "10. Sihirli İksir Kazanı",
+            subtitle = "Harfleri sırayla diz, doğru kelimeyi oluştur!",
+            description = "Harf baloncuklarına sırayla dokunarak kelimenin doğru yazılışını sihirli kazanda birleştir!",
+            badgeText = "Yeni • Sihirli",
+            accentColor = Color(0xFF9333EA),
+            containerColor = Color(0xFFF3E8FF),
+            icon = Icons.Rounded.Science
+        ),
+        GameModeInfo(
+            id = 11,
+            title = "11. Sesli Masal Atölyesi",
+            subtitle = "Masalları doğru kelimelerle tamamla ve dinle!",
+            description = "Anlamlı kısa masallardaki boşlukları doğru yazımlarla doldur, sonunda tüm masalı sesli dinle!",
+            badgeText = "Yeni • Masal",
+            accentColor = Color(0xFFD97706),
+            containerColor = Color(0xFFFEF3C7),
+            icon = Icons.Rounded.School
         )
     )
 

@@ -38,6 +38,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import com.example.ui.components.MascotAvatar
+import com.example.ui.screens.AppAppearanceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -136,7 +138,8 @@ fun SentenceDetectiveGameScreen(
     getSmartWords: (count: Int, levelFilter: Int?) -> List<WordItem>,
     onRecordResult: (wordId: Int, isCorrect: Boolean, starsEarned: Int) -> Unit,
     onPlaySound: (SoundType) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    allWords: List<WordItem> = WordsData.words
 ) {
     val scope = rememberCoroutineScope()
     var selectedLevel by remember { mutableStateOf<Int?>(null) }
@@ -172,7 +175,7 @@ fun SentenceDetectiveGameScreen(
     fun startLevel(level: Int?) {
         onPlaySound(SoundType.POP)
         val picked = getSmartWords(10, level).ifEmpty {
-            WordsData.words.shuffled().take(10)
+            allWords.shuffled().take(10)
         }
         selectedLevel = level ?: 0
         questions = picked
@@ -260,10 +263,10 @@ fun SentenceDetectiveGameScreen(
                             .padding(20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("🦉🔍📜", fontSize = 44.sp)
-                        Spacer(Modifier.height(6.dp))
+                        MascotAvatar(costumeId = AppAppearanceState.equippedCostume, size = 64.dp)
+                        Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Dedektif Baykuş Görevde!",
+                            text = "Dedektif Dostun Görevde!",
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Black,
                             color = Color(0xFF4C1D95),
@@ -546,8 +549,8 @@ fun SentenceDetectiveGameScreen(
                                 .background(Color(0xFFEDE9FE), CircleShape)
                                 .padding(horizontal = 14.dp, vertical = 6.dp)
                         ) {
-                            Text("🦉🔍", fontSize = 18.sp)
-                            Spacer(Modifier.width(6.dp))
+                            MascotAvatar(costumeId = AppAppearanceState.equippedCostume, size = 24.dp)
+                            Spacer(Modifier.width(8.dp))
                             Text(
                                 text = "BOŞLUĞA HANGİ KELİME GELMELİ?",
                                 fontSize = 12.sp,

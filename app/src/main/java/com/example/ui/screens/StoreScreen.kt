@@ -19,22 +19,20 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ShoppingBag
-import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -48,235 +46,213 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.model.SoundType
+import com.example.ui.components.MascotAvatar
 import com.example.ui.components.VersionFooter
 
 data class OwlCostumeItem(
     val id: String,
     val name: String,
-    val badgeIcon: String,
     val price: Int,
     val accentColor: Color
 )
 
-data class AppThemeItem(
-    val id: String,
-    val name: String,
-    val icon: String,
-    val price: Int,
-    val previewColors: List<Color>
-)
-
 val OWL_COSTUMES = listOf(
-    OwlCostumeItem("default", "Klasik Bilge Baykuş", "🦉", 0, Color(0xFF6366F1)),
-    OwlCostumeItem("glasses", "Süper Gözlük", "🕶️", 15, Color(0xFF0EA5E9)),
-    OwlCostumeItem("astronaut", "Uzay Kaskı", "🧑‍🚀", 30, Color(0xFF3B82F6)),
-    OwlCostumeItem("wizard", "Sihirbaz Şapkası", "🧙‍♂️", 50, Color(0xFF8B5CF6)),
-    OwlCostumeItem("hero", "Kahraman Maskesi", "🦸‍♂️", 75, Color(0xFFEC4899)),
-    OwlCostumeItem("crown", "Altın Kral Tacı", "👑", 100, Color(0xFFF59E0B))
-)
-
-val APP_THEMES = listOf(
-    AppThemeItem("sky", "Pastel Gökyüzü", "☁️", 0, listOf(Color(0xFFE0F2FE), Color(0xFFEEF2FF), Color(0xFFFEF3C7))),
-    AppThemeItem("forest", "Sihirli Orman", "🌲", 25, listOf(Color(0xFFD1FAE5), Color(0xFFECFDF5), Color(0xFFFEF9C3))),
-    AppThemeItem("candy", "Şeker Diyarı", "🍭", 45, listOf(Color(0xFFFCE7F3), Color(0xFFF3E8FF), Color(0xFFFFEDD5))),
-    AppThemeItem("space", "Yıldızlı Galaksi", "🌌", 70, listOf(Color(0xFFE0E7FF), Color(0xFFEDE9FE), Color(0xFFBAE6FD)))
+    OwlCostumeItem("default", "Bilge Baykuş Yavrusu", 0, Color(0xFF6366F1)),
+    OwlCostumeItem("kitten", "Pofuduk Kedi Yavrusu", 15, Color(0xFFEC4899)),
+    OwlCostumeItem("bunny", "Tatlı Tavşan Yavrusu", 25, Color(0xFF8B5CF6)),
+    OwlCostumeItem("puppy", "Neşeli Köpek Yavrusu", 40, Color(0xFFF59E0B)),
+    OwlCostumeItem("panda", "Minik Panda Yavrusu", 55, Color(0xFF10B981)),
+    OwlCostumeItem("fox", "Sevimli Tilki Yavrusu", 70, Color(0xFFF97316)),
+    OwlCostumeItem("bear", "Tatlı Ayıcık Yavrusu", 85, Color(0xFFB45309)),
+    OwlCostumeItem("lion", "Kral Aslan Yavrusu", 100, Color(0xFFD97706))
 )
 
 @Composable
 fun StoreScreen(
     availableStars: Int,
     onSpendStars: (Int) -> Boolean,
-    onPlaySound: (SoundType) -> Unit,
+    onPlaySound: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val prefs = remember {
-        context.getSharedPreferences("yazim_kasifi_store", Context.MODE_PRIVATE)
-    }
+    val prefs = remember { context.getSharedPreferences("yazim_kasifi_store", Context.MODE_PRIVATE) }
 
-    var ownedCostumes by remember {
-        mutableStateOf(
-            (prefs.getStringSet("owned_costumes", setOf("default")) ?: setOf("default")).toSet()
-        )
-    }
-    var equippedCostume by remember {
-        mutableStateOf(prefs.getString("equipped_costume", "default") ?: "default")
-    }
-
-    var ownedThemes by remember {
-        mutableStateOf(
-            (prefs.getStringSet("owned_themes", setOf("sky")) ?: setOf("sky")).toSet()
-        )
-    }
-    var equippedTheme by remember {
-        mutableStateOf(prefs.getString("equipped_theme", "sky") ?: "sky")
-    }
-
+    var activeTab by remember { mutableIntStateOf(0) } // 0: Kostüm, 1: Tema, 2: Yazı, 3: Düğme
     var statusBanner by remember { mutableStateOf<String?>(null) }
 
-    val activeCostumeObj = OWL_COSTUMES.find { it.id == equippedCostume } ?: OWL_COSTUMES.first()
+    var ownedCostumes by remember {
+        mutableStateOf(prefs.getStringSet("owned_costumes", setOf("default")) ?: setOf("default"))
+    }
+    var ownedThemes by remember {
+        mutableStateOf(prefs.getStringSet("owned_themes", setOf("sky")) ?: setOf("sky"))
+    }
+    var ownedFonts by remember {
+        mutableStateOf(prefs.getStringSet("owned_fonts", setOf("rounded")) ?: setOf("rounded"))
+    }
+    var ownedButtons by remember {
+        mutableStateOf(prefs.getStringSet("owned_buttons", setOf("classic")) ?: setOf("classic"))
+    }
 
-    Box(
-        modifier = modifier.fillMaxSize(),
-        contentAlignment = Alignment.TopCenter
+    val activeBtnStyle = AppAppearanceState.getActiveButtonOption()
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Column(
+        // Üst Mağaza Başlığı
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
             modifier = Modifier
-                .fillMaxSize()
-                .widthIn(max = 760.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .fillMaxWidth()
+                .background(Color.White, RoundedCornerShape(24.dp))
+                .border(2.dp, Color(0xFFFDE047), RoundedCornerShape(24.dp))
+                .padding(14.dp)
         ) {
-            // Üst Mağaza Başlığı & Yıldız Bakiyesi
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                Icon(
+                    imageVector = Icons.Default.ShoppingBag,
+                    contentDescription = null,
+                    tint = Color(0xFFD97706),
+                    modifier = Modifier.size(28.dp)
+                )
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Text(
+                        text = "Premium Mağaza",
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color(0xFF1E293B)
+                    )
+                    Text(
+                        text = "Karakter, tema, yazı ve düğme seç!",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF64748B)
+                    )
+                }
+            }
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .background(Color(0xFFFEF3C7), CircleShape)
+                    .border(2.dp, Color(0xFFF59E0B), CircleShape)
+                    .padding(horizontal = 12.dp, vertical = 7.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Star,
+                    contentDescription = null,
+                    tint = Color(0xFFF59E0B),
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = "$availableStars",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Black,
+                    color = Color(0xFF78350F)
+                )
+            }
+        }
+
+        // Canlı Önizleme Vitrini
+        val activePet = OWL_COSTUMES.find { it.id == AppAppearanceState.equippedCostume } ?: OWL_COSTUMES.first()
+        Card(
+            shape = RoundedCornerShape(26.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(3.dp, Color(0xFF818CF8), RoundedCornerShape(26.dp))
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White, RoundedCornerShape(24.dp))
-                    .border(2.dp, Color(0xFFFDE047), RoundedCornerShape(24.dp))
-                    .padding(16.dp)
+                    .padding(14.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ShoppingBag,
-                        contentDescription = null,
-                        tint = Color(0xFFD97706),
-                        modifier = Modifier.size(30.dp)
+                MascotAvatar(costumeId = AppAppearanceState.equippedCostume, size = 76.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "🐾 Dostun: ${activePet.name}",
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color(0xFF1E293B)
                     )
-                    Spacer(Modifier.width(10.dp))
-                    Column {
+                    Text(
+                        text = "Tema: ${AppAppearanceState.getActiveThemeOption().name} • Yazı: ${AppAppearanceState.getActiveFontOption().name}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF64748B)
+                    )
+                    if (statusBanner != null) {
+                        Spacer(Modifier.height(4.dp))
                         Text(
-                            text = "Ödül Mağazası",
-                            style = MaterialTheme.typography.headlineSmall,
+                            text = statusBanner!!,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Black,
-                            color = Color(0xFF1E293B)
-                        )
-                        Text(
-                            text = "Yıldızlarınla kostüm ve tema al!",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF64748B)
+                            color = Color(0xFF059669)
                         )
                     }
                 }
-
-                Spacer(Modifier.width(8.dp))
-
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .background(Color(0xFFFEF3C7), CircleShape)
-                        .border(2.dp, Color(0xFFF59E0B), CircleShape)
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Star,
-                        contentDescription = "Yıldızların",
-                        tint = Color(0xFFF59E0B),
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Text(
-                        text = "$availableStars",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF78350F)
-                    )
-                }
             }
+        }
 
-            // Canlı Maskot Önizleme Vitrini
-            Card(
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(3.dp, activeCostumeObj.accentColor, RoundedCornerShape(28.dp))
-            ) {
-                Column(
+        // 4 Kategori Sekmesi
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            val tabs = listOf("🐾 Yavru Dostlar", "🎨 Tema", "🔤 Yazı", "🟦 Düğme")
+            tabs.forEachIndexed { idx, label ->
+                val selected = activeTab == idx
+                Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Box(
-                        contentAlignment = Alignment.Center,
-                        modifier = Modifier
-                            .size(96.dp)
-                            .clip(CircleShape)
-                            .background(activeCostumeObj.accentColor.copy(alpha = 0.16f))
-                            .border(3.dp, activeCostumeObj.accentColor, CircleShape)
-                    ) {
-                        Text("🦉", fontSize = 52.sp)
-                        if (activeCostumeObj.id != "default") {
-                            Box(
-                                modifier = Modifier
-                                    .align(Alignment.TopEnd)
-                                    .background(Color.White, CircleShape)
-                                    .border(2.dp, activeCostumeObj.accentColor, CircleShape)
-                                    .padding(4.dp)
-                            ) {
-                                Text(activeCostumeObj.badgeIcon, fontSize = 22.sp)
-                            }
+                        .weight(1f)
+                        .height(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (selected) Color(0xFF4F46E5) else Color.White)
+                        .border(
+                            2.dp,
+                            if (selected) Color(0xFF312E81) else Color(0xFFCBD5E1),
+                            RoundedCornerShape(14.dp)
+                        )
+                        .clickable {
+                            onPlaySound("pop")
+                            activeTab = idx
                         }
-                    }
-                    Spacer(Modifier.height(8.dp))
+                        .testTag("store_tab_$idx")
+                ) {
                     Text(
-                        text = "Seçili Görünüm: ${activeCostumeObj.name}",
-                        fontSize = 17.sp,
+                        text = label,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Black,
-                        color = Color(0xFF1E293B),
-                        textAlign = TextAlign.Center
+                        color = if (selected) Color.White else Color(0xFF475569)
                     )
-                    val banner = statusBanner
-                    if (banner != null) {
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = banner,
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF059669),
-                            textAlign = TextAlign.Center
-                        )
-                    }
                 }
             }
+        }
 
-            // 1. Bölüm: Bilge Baykuş Kostümleri
-            Text(
-                text = "🦉 Bilge Baykuş Kostümleri",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Black,
-                color = Color(0xFF1E293B)
-            )
-
+        // SEKME 0: SEVİMLİ YAVRU HAYVAN DOSTLARI
+        if (activeTab == 0) {
             OWL_COSTUMES.chunked(2).forEach { rowItems ->
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                     rowItems.forEach { item ->
                         val isOwned = ownedCostumes.contains(item.id)
-                        val isEquipped = equippedCostume == item.id
-
+                        val isEquipped = AppAppearanceState.equippedCostume == item.id
                         Card(
                             shape = RoundedCornerShape(24.dp),
                             colors = CardDefaults.cardColors(containerColor = Color.White),
                             modifier = Modifier
                                 .weight(1f)
                                 .border(
-                                    width = if (isEquipped) 3.dp else 2.dp,
-                                    color = if (isEquipped) Color(0xFF10B981) else Color(0xFFE2E8F0),
-                                    shape = RoundedCornerShape(24.dp)
+                                    if (isEquipped) 3.dp else 2.dp,
+                                    if (isEquipped) Color(0xFF10B981) else Color(0xFFE2E8F0),
+                                    RoundedCornerShape(24.dp)
                                 )
                         ) {
                             Column(
@@ -286,37 +262,32 @@ fun StoreScreen(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text(item.badgeIcon, fontSize = 38.sp)
+                                MascotAvatar(costumeId = item.id, size = 72.dp)
                                 Text(
                                     text = item.name,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Black,
                                     color = Color(0xFF1E293B),
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    textAlign = TextAlign.Center
                                 )
-
-                                Store3DButton(
+                                StorePremiumButton(
                                     onClick = {
                                         if (isOwned) {
-                                            onPlaySound(SoundType.POP)
-                                            equippedCostume = item.id
+                                            onPlaySound("pop")
+                                            AppAppearanceState.equippedCostume = item.id
                                             prefs.edit().putString("equipped_costume", item.id).apply()
-                                            statusBanner = "✨ ${item.name} giydirildi!"
+                                            statusBanner = "✨ ${item.name} seçildi!"
                                         } else if (availableStars >= item.price && onSpendStars(item.price)) {
-                                            onPlaySound(SoundType.LEVEL_COMPLETE)
+                                            onPlaySound("win")
                                             val updated = ownedCostumes + item.id
                                             ownedCostumes = updated
-                                            equippedCostume = item.id
-                                            prefs.edit()
-                                                .putStringSet("owned_costumes", updated)
-                                                .putString("equipped_costume", item.id)
-                                                .apply()
-                                            statusBanner = "🎉 ${item.name} satın alındı ve giydirildi!"
+                                            AppAppearanceState.equippedCostume = item.id
+                                            prefs.edit().putStringSet("owned_costumes", updated)
+                                                .putString("equipped_costume", item.id).apply()
+                                            statusBanner = "🎉 ${item.name} kilidi açıldı!"
                                         } else {
-                                            onPlaySound(SoundType.BOING)
-                                            statusBanner = "⭐ Yeterli yıldızın yok! Biraz daha oyun oyna."
+                                            onPlaySound("wrong")
+                                            statusBanner = "⭐ ${item.price} yıldız gerekli!"
                                         }
                                     },
                                     containerColor = when {
@@ -331,15 +302,16 @@ fun StoreScreen(
                                         availableStars >= item.price -> Color(0xFFD97706)
                                         else -> Color(0xFF94A3B8)
                                     },
+                                    styleOption = activeBtnStyle,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(48.dp)
-                                        .testTag("store_costume_${item.id}")
-                                ) {
+                                        .testTag("buy_costume_${item.id}")
+                                 ) {
                                     Text(
                                         text = when {
-                                            isEquipped -> "✓ Giyildi"
-                                            isOwned -> "Giydir"
+                                            isEquipped -> "✓ Seçildi"
+                                            isOwned -> "Seç"
                                             else -> "⭐ ${item.price}"
                                         },
                                         fontSize = 15.sp,
@@ -350,77 +322,57 @@ fun StoreScreen(
                             }
                         }
                     }
-                    if (rowItems.size == 1) {
-                        Spacer(Modifier.weight(1f))
-                    }
+                    if (rowItems.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
+        }
 
-            // 2. Bölüm: Arka Plan Temaları
-            Text(
-                text = "🎨 Arka Plan Temaları",
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Black,
-                color = Color(0xFF1E293B)
-            )
-
-            APP_THEMES.forEach { theme ->
+        // SEKME 1: ARKA PLAN TEMALARI (6 TEMA)
+        if (activeTab == 1) {
+            PREMIUM_THEMES.forEach { theme ->
                 val isOwned = ownedThemes.contains(theme.id)
-                val isEquipped = equippedTheme == theme.id
-
+                val isEquipped = AppAppearanceState.equippedTheme == theme.id
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(Brush.horizontalGradient(theme.previewColors), RoundedCornerShape(22.dp))
+                        .background(Brush.horizontalGradient(theme.gradientColors), RoundedCornerShape(22.dp))
                         .border(
-                            width = if (isEquipped) 3.dp else 2.dp,
-                            color = if (isEquipped) Color(0xFF10B981) else Color(0xFFCBD5E1),
-                            shape = RoundedCornerShape(22.dp)
+                            if (isEquipped) 3.dp else 2.dp,
+                            if (isEquipped) Color(0xFF10B981) else Color(0xFFCBD5E1),
+                            RoundedCornerShape(22.dp)
                         )
                         .padding(14.dp)
                 ) {
                     Text(theme.icon, fontSize = 32.sp)
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
+                        Text(theme.name, fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color(0xFF1E293B))
                         Text(
-                            text = theme.name,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Black,
-                            color = Color(0xFF1E293B)
-                        )
-                        Text(
-                            text = when {
-                                isEquipped -> "Aktif Tema"
-                                isOwned -> "Sahipsin"
-                                else -> "Fiyat: ${theme.price} Yıldız"
-                            },
+                            text = if (isEquipped) "Aktif Tema" else if (isOwned) "Sahipsin" else "${theme.price} Yıldız",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF475569)
                         )
                     }
-                    Spacer(Modifier.width(8.dp))
-                    Store3DButton(
+                    StorePremiumButton(
                         onClick = {
                             if (isOwned) {
-                                onPlaySound(SoundType.POP)
-                                equippedTheme = theme.id
+                                onPlaySound("pop")
+                                AppAppearanceState.equippedTheme = theme.id
                                 prefs.edit().putString("equipped_theme", theme.id).apply()
-                                statusBanner = "🎨 ${theme.name} teması seçildi!"
+                                statusBanner = "🎨 ${theme.name} aktif edildi!"
                             } else if (availableStars >= theme.price && onSpendStars(theme.price)) {
-                                onPlaySound(SoundType.LEVEL_COMPLETE)
+                                onPlaySound("win")
                                 val updated = ownedThemes + theme.id
                                 ownedThemes = updated
-                                equippedTheme = theme.id
-                                prefs.edit()
-                                    .putStringSet("owned_themes", updated)
-                                    .putString("equipped_theme", theme.id)
-                                    .apply()
+                                AppAppearanceState.equippedTheme = theme.id
+                                prefs.edit().putStringSet("owned_themes", updated)
+                                    .putString("equipped_theme", theme.id).apply()
                                 statusBanner = "🎉 ${theme.name} teması açıldı!"
                             } else {
-                                onPlaySound(SoundType.BOING)
-                                statusBanner = "⭐ Bu tema için ${theme.price} yıldız gerekli!"
+                                onPlaySound("wrong")
+                                statusBanner = "⭐ ${theme.price} yıldız gerekli!"
                             }
                         },
                         containerColor = when {
@@ -435,10 +387,11 @@ fun StoreScreen(
                             availableStars >= theme.price -> Color(0xFFD97706)
                             else -> Color(0xFF94A3B8)
                         },
+                        styleOption = activeBtnStyle,
                         modifier = Modifier
                             .width(110.dp)
                             .height(48.dp)
-                            .testTag("store_theme_${theme.id}")
+                            .testTag("buy_theme_${theme.id}")
                     ) {
                         Text(
                             text = when {
@@ -453,43 +406,204 @@ fun StoreScreen(
                     }
                 }
             }
-
-            VersionFooter()
         }
+
+        // SEKME 2: YAZI STİLLERİ (4 FONT)
+        if (activeTab == 2) {
+            PREMIUM_FONTS.forEach { fontOpt ->
+                val isOwned = ownedFonts.contains(fontOpt.id)
+                val isEquipped = AppAppearanceState.equippedFont == fontOpt.id
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White, RoundedCornerShape(22.dp))
+                        .border(
+                            if (isEquipped) 3.dp else 2.dp,
+                            if (isEquipped) Color(0xFF10B981) else Color(0xFFE2E8F0),
+                            RoundedCornerShape(22.dp)
+                        )
+                        .padding(14.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(fontOpt.name, fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color(0xFF1E293B))
+                        Text(
+                            text = "Örnek: ${fontOpt.sampleText} - Yazım Kâşifi",
+                            fontSize = 15.sp,
+                            fontFamily = fontOpt.fontFamily,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF4F46E5)
+                        )
+                    }
+                    StorePremiumButton(
+                        onClick = {
+                            if (isOwned) {
+                                onPlaySound("pop")
+                                AppAppearanceState.equippedFont = fontOpt.id
+                                prefs.edit().putString("equipped_font", fontOpt.id).apply()
+                                statusBanner = "🔤 ${fontOpt.name} seçildi!"
+                            } else if (availableStars >= fontOpt.price && onSpendStars(fontOpt.price)) {
+                                onPlaySound("win")
+                                val updated = ownedFonts + fontOpt.id
+                                ownedFonts = updated
+                                AppAppearanceState.equippedFont = fontOpt.id
+                                prefs.edit().putStringSet("owned_fonts", updated)
+                                    .putString("equipped_font", fontOpt.id).apply()
+                                statusBanner = "🎉 ${fontOpt.name} yazı stili açıldı!"
+                            } else {
+                                onPlaySound("wrong")
+                                statusBanner = "⭐ ${fontOpt.price} yıldız gerekli!"
+                            }
+                        },
+                        containerColor = when {
+                            isEquipped -> Color(0xFF10B981)
+                            isOwned -> Color(0xFF7C3AED)
+                            availableStars >= fontOpt.price -> Color(0xFFF59E0B)
+                            else -> Color(0xFFCBD5E1)
+                        },
+                        shadowColor = when {
+                            isEquipped -> Color(0xFF047857)
+                            isOwned -> Color(0xFF5B21B6)
+                            availableStars >= fontOpt.price -> Color(0xFFD97706)
+                            else -> Color(0xFF94A3B8)
+                        },
+                        styleOption = activeBtnStyle,
+                        modifier = Modifier
+                            .width(110.dp)
+                            .height(48.dp)
+                            .testTag("buy_font_${fontOpt.id}")
+                    ) {
+                        Text(
+                            text = when {
+                                isEquipped -> "✓ Aktif"
+                                isOwned -> "Kullan"
+                                else -> "⭐ ${fontOpt.price}"
+                            },
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Black,
+                            color = if (!isOwned && availableStars < fontOpt.price) Color(0xFF475569) else Color.White
+                        )
+                    }
+                }
+            }
+        }
+
+        // SEKME 3: 3D DÜĞME STİLLERİ (4 BUTON TARZI)
+        if (activeTab == 3) {
+            PREMIUM_BUTTON_STYLES.forEach { btnOpt ->
+                val isOwned = ownedButtons.contains(btnOpt.id)
+                val isEquipped = AppAppearanceState.equippedButtonStyle == btnOpt.id
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color.White, RoundedCornerShape(22.dp))
+                        .border(
+                            if (isEquipped) 3.dp else 2.dp,
+                            if (isEquipped) Color(0xFF10B981) else Color(0xFFE2E8F0),
+                            RoundedCornerShape(22.dp)
+                        )
+                        .padding(14.dp)
+                ) {
+                    Text(btnOpt.icon, fontSize = 30.sp)
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(btnOpt.name, fontSize = 16.sp, fontWeight = FontWeight.Black, color = Color(0xFF1E293B))
+                        Text(
+                            text = if (isEquipped) "Aktif Düğme Stili" else if (isOwned) "Sahipsin" else "${btnOpt.price} Yıldız",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF64748B)
+                        )
+                    }
+                    StorePremiumButton(
+                        onClick = {
+                            if (isOwned) {
+                                onPlaySound("pop")
+                                AppAppearanceState.equippedButtonStyle = btnOpt.id
+                                prefs.edit().putString("equipped_button_style", btnOpt.id).apply()
+                                statusBanner = "🟦 ${btnOpt.name} düğme stili seçildi!"
+                            } else if (availableStars >= btnOpt.price && onSpendStars(btnOpt.price)) {
+                                onPlaySound("win")
+                                val updated = ownedButtons + btnOpt.id
+                                ownedButtons = updated
+                                AppAppearanceState.equippedButtonStyle = btnOpt.id
+                                prefs.edit().putStringSet("owned_buttons", updated)
+                                    .putString("equipped_button_style", btnOpt.id).apply()
+                                statusBanner = "🎉 ${btnOpt.name} düğme stili açıldı!"
+                            } else {
+                                onPlaySound("wrong")
+                                statusBanner = "⭐ ${btnOpt.price} yıldız gerekli!"
+                            }
+                        },
+                        containerColor = when {
+                            isEquipped -> Color(0xFF10B981)
+                            isOwned -> Color(0xFF2563EB)
+                            availableStars >= btnOpt.price -> Color(0xFFF59E0B)
+                            else -> Color(0xFFCBD5E1)
+                        },
+                        shadowColor = when {
+                            isEquipped -> Color(0xFF047857)
+                            isOwned -> Color(0xFF1D4ED8)
+                            availableStars >= btnOpt.price -> Color(0xFFD97706)
+                            else -> Color(0xFF94A3B8)
+                        },
+                        styleOption = btnOpt,
+                        modifier = Modifier
+                            .width(115.dp)
+                            .height(50.dp)
+                            .testTag("buy_btn_${btnOpt.id}")
+                    ) {
+                        Text(
+                            text = when {
+                                isEquipped -> "✓ Aktif"
+                                isOwned -> "Kullan"
+                                else -> "⭐ ${btnOpt.price}"
+                            },
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Black,
+                            color = if (!isOwned && availableStars < btnOpt.price) Color(0xFF475569) else Color.White
+                        )
+                    }
+                }
+            }
+        }
+
+        VersionFooter()
     }
 }
 
 @Composable
-private fun Store3DButton(
+private fun StorePremiumButton(
     onClick: () -> Unit,
     containerColor: Color,
     shadowColor: Color,
+    styleOption: StoreButtonStyleOption,
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.97f else 1f,
-        label = "store_btn_scale"
-    )
+    val scale by animateFloatAsState(if (isPressed) 0.96f else 1f, label = "scale")
+    val shape = RoundedCornerShape(styleOption.cornerRadius)
     Box(
         modifier = modifier
             .scale(scale)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(shape)
             .background(shadowColor)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(),
-                onClick = onClick
-            )
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
             .padding(bottom = if (isPressed) 0.dp else 4.dp)
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(16.dp))
-                .background(containerColor),
+                .clip(shape)
+                .background(containerColor)
+                .then(
+                    if (styleOption.borderColor != null && styleOption.borderWidth > 0.dp) {
+                        Modifier.border(styleOption.borderWidth, styleOption.borderColor, shape)
+                    } else Modifier
+                ),
             contentAlignment = Alignment.Center,
             content = content
         )

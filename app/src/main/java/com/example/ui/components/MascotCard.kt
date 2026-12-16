@@ -10,7 +10,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -26,13 +25,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -48,14 +44,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -65,7 +55,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.AppConstants
-import com.example.ui.screens.OWL_COSTUMES
+import com.example.ui.screens.AppAppearanceState
 import com.example.ui.theme.AmberTertiary
 import com.example.ui.theme.IndigoPrimary
 import kotlinx.coroutines.delay
@@ -92,7 +82,7 @@ fun Mascot(
     userName: String,
     onPlaySound: (() -> Unit)? = null,
     customMessage: String? = null,
-    equippedCostumeId: String = "default",
+    equippedCostumeId: String = AppAppearanceState.equippedCostume,
     size: MascotSize = MascotSize.MD,
     modifier: Modifier = Modifier
 ) {
@@ -156,7 +146,6 @@ fun Mascot(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            val activeCostume = OWL_COSTUMES.find { it.id == equippedCostumeId } ?: OWL_COSTUMES.first()
             // Interactive Owl Avatar Button
             Box(
                 modifier = Modifier
@@ -170,54 +159,15 @@ fun Mascot(
                     .semantics { contentDescription = "Bilge Baykuş ile konuş" }
                     .testTag("mascot_tap_button")
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = Color.Transparent,
-                    border = BorderStroke(
-                        width = 2.5.dp,
-                        color = if (activeCostume.id != "default") activeCostume.accentColor else Color(0xFFFCD34D)
-                    ),
-                    shadowElevation = 3.dp,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(CircleShape)
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(Color(0xFFFEF3C7), Color(0xFFFFEDD5))
-                            )
-                        )
-                        .clickable {
-                            onPlaySound?.invoke()
-                            isJumping = true
-                            quoteIndex = (quoteIndex + 1) % MOTIVATION_QUOTES.size
-                        }
-                ) {
-                    BilgeBaykusCanvas(
-                        wingFlapProgress = wingFlapProgress,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(6.dp)
-                    )
-                }
-
-                // Equipped Costume Badge (TopEnd)
-                if (activeCostume.id != "default") {
-                    Surface(
-                        shape = CircleShape,
-                        color = Color.White,
-                        border = BorderStroke(2.dp, activeCostume.accentColor),
-                        shadowElevation = 3.dp,
-                        modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .offset(x = 4.dp, y = (-4).dp)
-                    ) {
-                        Text(
-                            text = activeCostume.badgeIcon,
-                            fontSize = 18.sp,
-                            modifier = Modifier.padding(4.dp)
-                        )
+                MascotAvatar(
+                    costumeId = equippedCostumeId,
+                    size = size.dp,
+                    onTap = {
+                        onPlaySound?.invoke()
+                        isJumping = true
+                        quoteIndex = (quoteIndex + 1) % MOTIVATION_QUOTES.size
                     }
-                }
+                )
 
                 // "DOKUN!" badge
                 Surface(
@@ -280,146 +230,9 @@ fun Mascot(
 }
 
 @Composable
-private fun BilgeBaykusCanvas(
-    wingFlapProgress: Float,
-    modifier: Modifier = Modifier
-) {
-    Canvas(modifier = modifier) {
-        val sx = size.width / 120f
-        val sy = size.height / 120f
-        fun px(x: Float) = x * sx
-        fun py(y: Float) = y * sy
-
-        // Left & Right Ear Tufts
-        val leftEar = Path().apply {
-            moveTo(px(28f), py(36f))
-            lineTo(px(36f), py(16f))
-            lineTo(px(48f), py(32f))
-            close()
-        }
-        drawPath(path = leftEar, color = Color(0xFF4F46E5))
-
-        val rightEar = Path().apply {
-            moveTo(px(92f), py(36f))
-            lineTo(px(84f), py(16f))
-            lineTo(px(72f), py(32f))
-            close()
-        }
-        drawPath(path = rightEar, color = Color(0xFF4F46E5))
-
-        // Left Wing
-        val leftAngle = 10f + (-38f * wingFlapProgress)
-        val leftPivotY = 68f - (13f * wingFlapProgress)
-        rotate(degrees = leftAngle, pivot = Offset(px(22f), py(leftPivotY))) {
-            drawOval(
-                color = Color(0xFF4338CA),
-                topLeft = Offset(px(12f), py(44f)),
-                size = Size(px(20f), py(48f))
-            )
-        }
-
-        // Right Wing
-        val rightAngle = -10f + (38f * wingFlapProgress)
-        val rightPivotY = 68f - (13f * wingFlapProgress)
-        rotate(degrees = rightAngle, pivot = Offset(px(98f), py(rightPivotY))) {
-            drawOval(
-                color = Color(0xFF4338CA),
-                topLeft = Offset(px(88f), py(44f)),
-                size = Size(px(20f), py(48f))
-            )
-        }
-
-        // Body
-        drawOval(
-            color = Color(0xFF6366F1),
-            topLeft = Offset(px(22f), py(26f)),
-            size = Size(px(76f), py(84f))
-        )
-
-        // Belly
-        drawOval(
-            color = Color(0xFFE0E7FF),
-            topLeft = Offset(px(34f), py(44f)),
-            size = Size(px(52f), py(60f))
-        )
-
-        // Belly Feather Arcs
-        val featherPath = Path().apply {
-            moveTo(px(48f), py(68f))
-            quadraticTo(px(53f), py(73f), px(58f), py(68f))
-            moveTo(px(62f), py(68f))
-            quadraticTo(px(67f), py(73f), px(72f), py(68f))
-            moveTo(px(54f), py(80f))
-            quadraticTo(px(60f), py(85f), px(66f), py(80f))
-        }
-        drawPath(
-            path = featherPath,
-            color = Color(0xFF818CF8),
-            style = Stroke(width = 3f * sx, cap = StrokeCap.Round)
-        )
-
-        // Eyes
-        drawCircle(
-            color = Color.White,
-            radius = px(15f),
-            center = Offset(px(45f), py(48f))
-        )
-        drawCircle(
-            color = Color(0xFF312E81),
-            radius = px(15f),
-            center = Offset(px(45f), py(48f)),
-            style = Stroke(width = 3f * sx)
-        )
-        drawCircle(
-            color = Color.White,
-            radius = px(15f),
-            center = Offset(px(75f), py(48f))
-        )
-        drawCircle(
-            color = Color(0xFF312E81),
-            radius = px(15f),
-            center = Offset(px(75f), py(48f)),
-            style = Stroke(width = 3f * sx)
-        )
-
-        // Pupils + Glints
-        drawCircle(color = Color(0xFF1E1B4B), radius = px(7f), center = Offset(px(47f), py(48f)))
-        drawCircle(color = Color(0xFF1E1B4B), radius = px(7f), center = Offset(px(73f), py(48f)))
-        drawCircle(color = Color.White, radius = px(2.5f), center = Offset(px(49f), py(45f)))
-        drawCircle(color = Color.White, radius = px(2.5f), center = Offset(px(75f), py(45f)))
-
-        // Beak
-        val beakPath = Path().apply {
-            moveTo(px(54f), py(56f))
-            lineTo(px(66f), py(56f))
-            lineTo(px(60f), py(67f))
-            close()
-        }
-        drawPath(path = beakPath, color = Color(0xFFF59E0B))
-        drawPath(
-            path = beakPath,
-            color = Color(0xFFD97706),
-            style = Stroke(width = 1.5f * sx)
-        )
-
-        // Feet
-        drawOval(
-            color = Color(0xFFF59E0B),
-            topLeft = Offset(px(38f), py(104f)),
-            size = Size(px(18f), py(10f))
-        )
-        drawOval(
-            color = Color(0xFFF59E0B),
-            topLeft = Offset(px(64f), py(104f)),
-            size = Size(px(18f), py(10f))
-        )
-    }
-}
-
-@Composable
 fun MascotWelcomeCard(
     playerName: String,
-    equippedCostumeId: String = "default",
+    equippedCostumeId: String = AppAppearanceState.equippedCostume,
     onMascotTap: () -> Unit,
     onPlayNowClick: () -> Unit,
     modifier: Modifier = Modifier

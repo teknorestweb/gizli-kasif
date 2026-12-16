@@ -24,6 +24,7 @@ private val Context.profileDataStore: DataStore<Preferences> by preferencesDataS
 class ProfileStorage(private val context: Context) {
 
     private val profileKey = stringPreferencesKey("user_profile_json")
+    private val customWordsKey = stringPreferencesKey("custom_words_json")
 
     val profileFlow: Flow<UserProfile> = context.profileDataStore.data.map { prefs ->
         val raw = prefs[profileKey]
@@ -32,6 +33,11 @@ class ProfileStorage(private val context: Context) {
         } else {
             decodeProfile(raw)
         }
+    }
+
+    val customWordsFlow: Flow<List<WordItem>> = context.profileDataStore.data.map { prefs ->
+        val raw = prefs[customWordsKey]
+        if (raw.isNullOrBlank()) emptyList() else decodeCustomWords(raw)
     }
 
     suspend fun ensureDailyStreakInitialized() {
@@ -128,6 +134,35 @@ class ProfileStorage(private val context: Context) {
         }
     }
 
+    suspend fun addCustomWord(wrong: String, correct: String, level: Int, tip: String) {
+        val cleanWrong = wrong.trim()
+        val cleanCorrect = correct.trim()
+        if (cleanWrong.isEmpty() || cleanCorrect.isEmpty() || cleanWrong == cleanCorrect) return
+        val clampedLevel = level.coerceIn(1, 3)
+        val cleanTip = tip.trim().ifEmpty { "Doğru yazılışı '$cleanCorrect' şeklindedir." }
+
+        context.profileDataStore.edit { prefs ->
+            val current = prefs[customWordsKey]?.let { decodeCustomWords(it) } ?: emptyList()
+            val nextId = (current.maxOfOrNull { it.id } ?: 1000).coerceAtLeast(1000) + 1
+            val updated = current + WordItem(
+                id = nextId,
+                wrong = cleanWrong,
+                correct = cleanCorrect,
+                level = clampedLevel,
+                tip = cleanTip
+            )
+            prefs[customWordsKey] = encodeCustomWords(updated)
+        }
+    }
+
+    suspend fun deleteCustomWord(wordId: Int) {
+        context.profileDataStore.edit { prefs ->
+            val current = prefs[customWordsKey]?.let { decodeCustomWords(it) } ?: emptyList()
+            val updated = current.filterNot { it.id == wordId }
+            prefs[customWordsKey] = encodeCustomWords(updated)
+        }
+    }
+
     private suspend fun updateProfile(transform: (UserProfile) -> UserProfile) {
         context.profileDataStore.edit { prefs ->
             val current = prefs[profileKey]?.let { decodeProfile(it) }
@@ -193,6 +228,44 @@ class ProfileStorage(private val context: Context) {
         }.getOrElse {
             UserProfile(lastActiveDate = todayString())
         }
+    }
+
+    private fun encodeCustomWords(words: List<WordItem>): String {
+        val array = JSONArray()
+        words.forEach { w ->
+            val obj = JSONObject()
+            obj.put("id", w.id)
+            obj.put("wrong", w.wrong)
+            obj.put("correct", w.correct)
+            obj.put("level", w.level)
+            obj.put("tip", w.tip)
+            array.put(obj)
+        }
+        return array.toString()
+    }
+
+    private fun decodeCustomWords(raw: String): List<WordItem> {
+        return runCatching {
+            val array = JSONArray(raw)
+            buildList {
+                for (i in 0 until array.length()) {
+                    val obj = array.getJSONObject(i)
+                    val wrong = obj.optString("wrong", "").trim()
+                    val correct = obj.optString("correct", "").trim()
+                    if (wrong.isNotEmpty() && correct.isNotEmpty()) {
+                        add(
+                            WordItem(
+                                id = obj.optInt("id", 1001 + i),
+                                wrong = wrong,
+                                correct = correct,
+                                level = obj.optInt("level", 1).coerceIn(1, 3),
+                                tip = obj.optString("tip", "")
+                            )
+                        )
+                    }
+                }
+            }
+        }.getOrElse { emptyList() }
     }
 
     private fun todayString(): String {

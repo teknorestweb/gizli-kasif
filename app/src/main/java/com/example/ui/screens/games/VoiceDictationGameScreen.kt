@@ -84,7 +84,8 @@ fun VoiceDictationGameScreen(
     getSmartWords: (count: Int, levelFilter: Int?) -> List<WordItem>,
     onRecordResult: (wordId: Int, isCorrect: Boolean, starsEarned: Int) -> Unit,
     onPlaySound: (SoundType) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    allWords: List<WordItem> = WordsData.words
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -156,7 +157,7 @@ fun VoiceDictationGameScreen(
     fun startLevel(level: Int?) {
         onPlaySound(SoundType.POP)
         val picked = getSmartWords(10, level).ifEmpty {
-            WordsData.words.shuffled().take(10)
+            allWords.shuffled().take(10)
         }
         selectedLevel = level ?: 0
         questions = picked

@@ -110,7 +110,8 @@ fun MemoryMatchGameScreen(
     getSmartWords: (count: Int, levelFilter: Int?) -> List<WordItem>,
     onRecordResult: (wordId: Int, isCorrect: Boolean, starsEarned: Int) -> Unit,
     onPlaySound: (SoundType) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    allWords: List<WordItem> = WordsData.words
 ) {
     var selectedPairCount by remember { mutableStateOf<Int?>(null) }
     var cards by remember { mutableStateOf<List<MemoryCard>>(emptyList()) }
@@ -125,7 +126,7 @@ fun MemoryMatchGameScreen(
     fun startGame(pairCount: Int) {
         onPlaySound(SoundType.POP)
         val chosen = getSmartWords(pairCount, null).ifEmpty {
-            WordsData.words.shuffled().take(pairCount)
+            allWords.shuffled().take(pairCount)
         }
         activeWords = chosen
         val deck = mutableListOf<MemoryCard>()

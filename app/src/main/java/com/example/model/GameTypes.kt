@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 object AppConstants {
-    const val APP_VERSION = "v1.0.0"
+    const val APP_VERSION = "v1.4.1"
     const val DEFAULT_PLAYER_NAME = "Minik Kâşif"
 }
 
@@ -16,7 +16,10 @@ enum class GameType(val id: Int) {
     MEMORY_MATCH(5),
     TIME_RUSH(6),
     SENTENCE_DETECTIVE(7),
-    VOICE_DICTATION(8);
+    VOICE_DICTATION(8),
+    FRIEND_DUEL(9),
+    POTION_CAULDRON(10),
+    STORY_WORKSHOP(11);
 
     companion object {
         fun fromId(id: Int?): GameType? = entries.firstOrNull { it.id == id }

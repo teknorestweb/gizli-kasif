@@ -171,7 +171,8 @@ fun BalloonPopGameScreen(
     getSmartWords: (count: Int, levelFilter: Int?) -> List<WordItem>,
     onRecordResult: (wordId: Int, isCorrect: Boolean, starsEarned: Int) -> Unit,
     onPlaySound: (SoundType) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    allWords: List<WordItem> = WordsData.words
 ) {
     var selectedLevel by remember { mutableStateOf<Int?>(null) }
     var questions by remember { mutableStateOf<List<WordItem>>(emptyList()) }
@@ -189,7 +190,7 @@ fun BalloonPopGameScreen(
 
     fun startLevel(levelFilter: Int?) {
         onPlaySound(SoundType.POP)
-        val selected = getSmartWords(10, levelFilter).ifEmpty { WordsData.words.shuffled().take(10) }
+        val selected = getSmartWords(10, levelFilter).ifEmpty { allWords.shuffled().take(10) }
         val normalizedLevel = levelFilter ?: 0
         selectedLevel = normalizedLevel
         questions = selected

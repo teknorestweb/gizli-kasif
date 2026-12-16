@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -14,6 +15,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,33 +35,40 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.ui.screens.AppAppearanceState
 import com.example.ui.theme.AmberContainer
 import com.example.ui.theme.AmberOnContainer
 import com.example.ui.theme.AmberTertiary
@@ -91,65 +101,100 @@ fun FeedbackModal(
     correctWord: String,
     tip: String,
     earnedStars: Int = 1,
+    equippedCostumeId: String? = null,
     onContinue: () -> Unit
 ) {
     if (!isOpen) return
 
-    var contentVisible by remember(isOpen, correctWord) { mutableStateOf(false) }
-    LaunchedEffect(isOpen, correctWord) {
-        contentVisible = true
-    }
+    val resolvedCostumeId = equippedCostumeId ?: AppAppearanceState.equippedCostume
 
-    val containerBg = if (isCorrect) Color(0xFFECFDF5) else Color(0xFFFFF1F2)
-    val containerBorder = if (isCorrect) Color(0xFF34D399) else Color(0xFFFB7185)
+    key(correctWord, wrongWord, isCorrect) {
+        val totalDurationMs = if (isCorrect) 2000L else 2600L
+        var contentVisible by remember { mutableStateOf(false) }
+        var hasContinued by remember { mutableStateOf(false) }
+        var isPaused by remember { mutableStateOf(false) }
+        var elapsedMs by remember { mutableLongStateOf(0L) }
 
-    Dialog(
-        onDismissRequest = onContinue,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            dismissOnBackPress = true,
-            dismissOnClickOutside = false
-        )
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 18.dp, vertical = 24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            if (isCorrect) {
-                ConfettiBurstOverlay(
-                    modifier = Modifier.fillMaxSize()
-                )
+        fun triggerContinue() {
+            if (!hasContinued) {
+                hasContinued = true
+                onContinue()
             }
+        }
 
-            AnimatedVisibility(
-                visible = contentVisible,
-                enter = fadeIn(tween(180)) + scaleIn(
-                    initialScale = 0.88f,
-                    animationSpec = spring(dampingRatio = 0.7f, stiffness = 400f)
-                )
+        LaunchedEffect(Unit) {
+            contentVisible = true
+            var lastFrameTime = withFrameNanos { it }
+            while (elapsedMs < totalDurationMs && !hasContinued) {
+                val frameTime = withFrameNanos { it }
+                val deltaMs = ((frameTime - lastFrameTime) / 1_000_000L).coerceIn(0L, 100L)
+                lastFrameTime = frameTime
+                if (!isPaused) {
+                    elapsedMs = (elapsedMs + deltaMs).coerceAtMost(totalDurationMs)
+                }
+            }
+            if (!hasContinued && !isPaused) {
+                triggerContinue()
+            }
+        }
+
+        val countdownProgress = (1f - (elapsedMs.toFloat() / totalDurationMs.toFloat())).coerceIn(0f, 1f)
+        val containerBg = if (isCorrect) Color(0xFFECFDF5) else Color(0xFFFFF1F2)
+        val containerBorder = if (isCorrect) Color(0xFF34D399) else Color(0xFFFB7185)
+
+        Dialog(
+            onDismissRequest = { triggerContinue() },
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnBackPress = true,
+                dismissOnClickOutside = false
+            )
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 18.dp, vertical = 24.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Surface(
-                    shape = RoundedCornerShape(30.dp),
-                    color = containerBg,
-                    border = BorderStroke(3.dp, containerBorder),
-                    shadowElevation = 14.dp,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .widthIn(max = 440.dp)
-                        .testTag("feedback_modal")
+                if (isCorrect) {
+                    ConfettiBurstOverlay(
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+
+                AnimatedVisibility(
+                    visible = contentVisible,
+                    enter = fadeIn(tween(180)) + scaleIn(
+                        initialScale = 0.88f,
+                        animationSpec = spring(dampingRatio = 0.7f, stiffness = 400f)
+                    )
                 ) {
-                    Column(
-                        modifier = Modifier.padding(22.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    Surface(
+                        shape = RoundedCornerShape(30.dp),
+                        color = containerBg,
+                        border = BorderStroke(3.dp, containerBorder),
+                        shadowElevation = 14.dp,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 440.dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null
+                            ) {
+                                isPaused = true
+                            }
+                            .testTag("feedback_modal")
                     ) {
-                        if (isCorrect) {
-                            CorrectHeader(earnedStars = earnedStars)
-                        } else {
-                            WrongHeader()
-                        }
+                        Column(
+                            modifier = Modifier.padding(22.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                        ) {
+                            if (isCorrect) {
+                                CorrectHeader(earnedStars = earnedStars)
+                            } else {
+                                WrongHeader()
+                            }
 
                         // Word Comparison Cards
                         Column(
@@ -232,23 +277,13 @@ fun FeedbackModal(
                         ) {
                             Row(
                                 modifier = Modifier.padding(14.dp),
-                                verticalAlignment = Alignment.Top,
+                                verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Surface(
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = Color(0xFFFBBF24),
-                                    modifier = Modifier.size(40.dp)
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Lightbulb,
-                                            contentDescription = null,
-                                            tint = AmberOnContainer,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
-                                }
+                                MascotAvatar(
+                                    costumeId = resolvedCostumeId,
+                                    size = 50.dp
+                                )
                                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
                                         text = "BİLGE BAYKUŞ'UN İPUCU",
@@ -266,7 +301,7 @@ fun FeedbackModal(
 
                         // Continue Button (>= 60dp height)
                         Button(
-                            onClick = onContinue,
+                            onClick = { triggerContinue() },
                             shape = RoundedCornerShape(22.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (isCorrect) CorrectGreen else IndigoPrimary,
@@ -279,7 +314,7 @@ fun FeedbackModal(
                                 .testTag("feedback_continue_button")
                         ) {
                             Text(
-                                text = if (isCorrect) "Sıradaki Soru" else "Anladım, Devam Et!",
+                                text = "Devam Et",
                                 style = MaterialTheme.typography.titleLarge
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -289,9 +324,39 @@ fun FeedbackModal(
                                 modifier = Modifier.size(24.dp)
                             )
                         }
+
+                        // Visual Countdown Bar & Pause Status
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            LinearProgressIndicator(
+                                progress = { countdownProgress },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(7.dp)
+                                    .clip(CircleShape)
+                                    .testTag("feedback_countdown_bar"),
+                                color = if (isPaused) AmberTertiary else if (isCorrect) CorrectGreen else containerBorder,
+                                trackColor = Color.White.copy(alpha = 0.75f)
+                            )
+                            Text(
+                                text = when {
+                                    isPaused -> "⏸ Duraklatıldı • Hazır olunca 'Devam Et'e dokun"
+                                    isCorrect -> "Otomatik geçiliyor... (Duraklatmak için karta dokun)"
+                                    else -> "İpucunu oku, otomatik geçiliyor... (Duraklatmak için karta dokun)"
+                                },
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color(0xFF475569),
+                                textAlign = TextAlign.Center
+                            )
+                        }
                     }
                 }
             }
+        }
         }
     }
 }
