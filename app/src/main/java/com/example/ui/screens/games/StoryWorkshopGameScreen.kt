@@ -1,6 +1,5 @@
 package com.example.ui.screens.games
 
-import android.speech.tts.TextToSpeech
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -29,9 +28,10 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.FeedbackModal
-import java.util.Locale
+import com.example.ui.screens.VoiceAudioManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.ui.screens.LocalAppDesignPalette
 
 private data class StoryStep(
     val wordId: Int,
@@ -126,32 +126,12 @@ fun StoryWorkshopGameScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var tts by remember { mutableStateOf<TextToSpeech?>(null) }
-    var ttsReady by remember { mutableStateOf(false) }
-
-    DisposableEffect(context) {
-        var engine: TextToSpeech? = null
-        try {
-            engine = TextToSpeech(context) { st ->
-                if (st == TextToSpeech.SUCCESS) {
-                    val res = engine?.setLanguage(Locale("tr", "TR"))
-                    if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        engine?.setLanguage(Locale.getDefault())
-                    }
-                    engine?.setSpeechRate(0.85f)
-                    ttsReady = true
-                }
-            }
-            tts = engine
-        } catch (_: Exception) { ttsReady = false }
-        onDispose { try { engine?.stop(); engine?.shutdown() } catch (_: Exception) {} }
+    DisposableEffect(Unit) {
+        onDispose { VoiceAudioManager.stopAll() }
     }
 
     fun speakText(text: String) {
-        try {
-            if (ttsReady && tts != null) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "story_${text.hashCode()}")
-            else onPlaySound("pop")
-        } catch (_: Exception) { onPlaySound("pop") }
+        VoiceAudioManager.speakTurkishSmart(context, text)
     }
 
     var selectedStory by remember { mutableStateOf<MiniStory?>(null) }
@@ -189,12 +169,13 @@ fun StoryWorkshopGameScreen(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack, modifier = Modifier.size(52.dp).background(Color.White, RoundedCornerShape(16.dp))) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri", tint = Color(0xFF0F172A))
                 }
                 Spacer(Modifier.width(12.dp))
+                val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                 Column {
-                    Text("Sesli Masal Atölyesi", fontSize = 23.sp, fontWeight = FontWeight.Black, color = Color(0xFF1E293B))
-                    Text("Masalı doğru kelimelerle tamamla ve dinle!", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF64748B))
+                    Text("Sesli Masal Atölyesi", fontSize = 23.sp, fontWeight = FontWeight.Black, color = if (isDarkTheme) Color.White else Color(0xFF1E293B))
+                    Text("Masalı doğru kelimelerle tamamla ve dinle!", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF64748B))
                 }
             }
 
@@ -271,8 +252,8 @@ fun StoryWorkshopGameScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).padding(10.dp)) {
-            IconButton(onClick = { selectedStory = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri") }
-            Text("${story.title} (${stepIndex + 1}/${story.steps.size}) • ⭐ $earnedStars", fontWeight = FontWeight.Black, fontSize = 13.sp)
+            IconButton(onClick = { selectedStory = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri", tint = Color(0xFF0F172A)) }
+            Text("${story.title} (${stepIndex + 1}/${story.steps.size}) • ⭐ $earnedStars", fontWeight = FontWeight.Black, fontSize = 13.sp, color = Color(0xFF1E293B))
         }
         Card(
             shape = RoundedCornerShape(26.dp),
@@ -311,11 +292,11 @@ fun StoryWorkshopGameScreen(
                     picked = optText
                     if (isRight) {
                         filledOk = true
-                        earnedStars += 2
+                        earnedStars += 3
                         lastOk = true
-                        lastStars = 2
+                        lastStars = 3
                         onPlaySound("correct")
-                        onRecordResult(step.wordId, true, 2)
+                        onRecordResult(step.wordId, true, 3)
                         speakText("${step.beforeText}${step.correctWord}${step.afterText}")
                         scope.launch { delay(1400); showFeedback = true }
                     } else {

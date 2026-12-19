@@ -41,6 +41,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,6 +62,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -69,9 +71,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.ui.screens.AppAppearanceState
+import com.example.ui.screens.LocalAppAppearance
+import com.example.ui.screens.LocalAppDesignPalette
 import com.example.ui.theme.AmberContainer
 import com.example.ui.theme.AmberOnContainer
 import com.example.ui.theme.AmberTertiary
+import com.example.ui.theme.YazimKasifiTheme
 import com.example.ui.theme.CorrectGreen
 import com.example.ui.theme.CorrectGreenDark
 import com.example.ui.theme.IndigoPrimary
@@ -100,13 +105,17 @@ fun FeedbackModal(
     wrongWord: String,
     correctWord: String,
     tip: String,
-    earnedStars: Int = 1,
+    earnedStars: Int = 3,
     equippedCostumeId: String? = null,
+    wrongLabel: String = "YANLIŞ YAZIM",
+    correctLabel: String = "DOĞRU YAZIM",
     onContinue: () -> Unit
 ) {
     if (!isOpen) return
 
-    val resolvedCostumeId = equippedCostumeId ?: AppAppearanceState.equippedCostume
+    val appearance = LocalAppAppearance.current
+    val designPalette = LocalAppDesignPalette.current
+    val resolvedCostumeId = equippedCostumeId ?: appearance.selectedPet
 
     key(correctWord, wrongWord, isCorrect) {
         val totalDurationMs = if (isCorrect) 2000L else 2600L
@@ -141,6 +150,16 @@ fun FeedbackModal(
         val countdownProgress = (1f - (elapsedMs.toFloat() / totalDurationMs.toFloat())).coerceIn(0f, 1f)
         val containerBg = if (isCorrect) Color(0xFFECFDF5) else Color(0xFFFFF1F2)
         val containerBorder = if (isCorrect) Color(0xFF34D399) else Color(0xFFFB7185)
+        val modalBorder = if (designPalette.buttonBorderColor != null && designPalette.buttonBorderWidth > 0.dp) {
+            BorderStroke(designPalette.buttonBorderWidth.coerceAtLeast(2.5.dp), designPalette.buttonBorderColor)
+        } else {
+            BorderStroke(3.dp, containerBorder)
+        }
+        val modalShape = RoundedCornerShape(designPalette.cornerRadius.coerceIn(22.dp, 32.dp))
+        val buttonShape = RoundedCornerShape(designPalette.cornerRadius)
+        val buttonBorder = if (designPalette.buttonBorderColor != null && designPalette.buttonBorderWidth > 0.dp) {
+            BorderStroke(designPalette.buttonBorderWidth, designPalette.buttonBorderColor)
+        } else null
 
         Dialog(
             onDismissRequest = { triggerContinue() },
@@ -150,41 +169,45 @@ fun FeedbackModal(
                 dismissOnClickOutside = false
             )
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 18.dp, vertical = 24.dp),
-                contentAlignment = Alignment.Center
+            YazimKasifiTheme(
+                typography = AppAppearanceState.buildAppTypography(appearance.selectedFontStyle)
             ) {
-                if (isCorrect) {
-                    ConfettiBurstOverlay(
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-
-                AnimatedVisibility(
-                    visible = contentVisible,
-                    enter = fadeIn(tween(180)) + scaleIn(
-                        initialScale = 0.88f,
-                        animationSpec = spring(dampingRatio = 0.7f, stiffness = 400f)
-                    )
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(30.dp),
-                        color = containerBg,
-                        border = BorderStroke(3.dp, containerBorder),
-                        shadowElevation = 14.dp,
+                ProvideTextStyle(value = TextStyle(fontFamily = designPalette.fontFamily)) {
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .widthIn(max = 440.dp)
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) {
-                                isPaused = true
-                            }
-                            .testTag("feedback_modal")
+                            .fillMaxSize()
+                            .padding(horizontal = 18.dp, vertical = 24.dp),
+                        contentAlignment = Alignment.Center
                     ) {
+                        if (isCorrect) {
+                            ConfettiBurstOverlay(
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+
+                        AnimatedVisibility(
+                            visible = contentVisible,
+                            enter = fadeIn(tween(180)) + scaleIn(
+                                initialScale = 0.88f,
+                                animationSpec = spring(dampingRatio = 0.7f, stiffness = 400f)
+                            )
+                        ) {
+                            Surface(
+                                shape = modalShape,
+                                color = containerBg,
+                                border = modalBorder,
+                                shadowElevation = 14.dp,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .widthIn(max = 440.dp)
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null
+                                    ) {
+                                        isPaused = true
+                                    }
+                                    .testTag("feedback_modal")
+                            ) {
                         Column(
                             modifier = Modifier.padding(22.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
@@ -218,7 +241,7 @@ fun FeedbackModal(
                                             color = Color(0xFFFFE4E6)
                                         ) {
                                             Text(
-                                                text = "YANLIŞ YAZIM",
+                                                text = wrongLabel,
                                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
                                                 color = WrongCoralDark,
                                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -253,7 +276,7 @@ fun FeedbackModal(
                                         color = Color(0xFF047857).copy(alpha = 0.6f)
                                     ) {
                                         Text(
-                                            text = "DOĞRU YAZIM",
+                                            text = correctLabel,
                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
                                             color = Color.White,
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
@@ -302,7 +325,8 @@ fun FeedbackModal(
                         // Continue Button (>= 60dp height)
                         Button(
                             onClick = { triggerContinue() },
-                            shape = RoundedCornerShape(22.dp),
+                            shape = buttonShape,
+                            border = buttonBorder,
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (isCorrect) CorrectGreen else IndigoPrimary,
                                 contentColor = Color.White
@@ -315,7 +339,7 @@ fun FeedbackModal(
                         ) {
                             Text(
                                 text = "Devam Et",
-                                style = MaterialTheme.typography.titleLarge
+                                style = MaterialTheme.typography.titleLarge.copy(fontFamily = designPalette.fontFamily)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
@@ -349,6 +373,7 @@ fun FeedbackModal(
                                 },
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
+                                fontFamily = designPalette.fontFamily,
                                 color = Color(0xFF475569),
                                 textAlign = TextAlign.Center
                             )
@@ -357,9 +382,12 @@ fun FeedbackModal(
                 }
             }
         }
-        }
     }
 }
+}
+}
+}
+
 
 @Composable
 private fun CorrectHeader(earnedStars: Int) {

@@ -113,16 +113,17 @@ fun CustomWordsScreen(
                         }
                     }
 
+                    val isDarkTheme = isDarkLivingTheme(LocalAppAppearance.current.selectedLivingTheme)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Öğretmen & Veli Paneli",
                             style = MaterialTheme.typography.headlineSmall,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = if (isDarkTheme) Color.White else Color(0xFF0F172A)
                         )
                         Text(
                             text = "Özel kelime ekle, tüm 10 oyunda pratik yap!",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF475569)
                         )
                     }
                 }

@@ -58,6 +58,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import com.example.ui.screens.LocalAppDesignPalette
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -183,7 +184,7 @@ fun TimeRushGameScreen(
 
         if (isCorrect) {
             val nextStreak = streak + 1
-            val earned = if (nextStreak >= 5) 2 else 1
+            val earned = if (nextStreak >= 5) 6 else 3
             streak = nextStreak
             correctCount += 1
             sessionStars += earned
@@ -290,16 +291,17 @@ private fun TimeRushDurationSelectView(
                     testTag = "timerush_back_button",
                     onClick = onBack
                 )
+                val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                 Column {
                     Text(
                         text = "Zaman Yarışı",
                         style = MaterialTheme.typography.headlineSmall,
-                        color = InkPrimary
+                        color = if (isDarkTheme) Color.White else InkPrimary
                     )
                     Text(
                         text = "Süre bitmeden hazineyi topla!",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (isDarkTheme) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

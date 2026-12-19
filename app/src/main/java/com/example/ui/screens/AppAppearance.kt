@@ -39,6 +39,17 @@ data class StoreButtonStyleOption(
     val borderWidth: Dp
 )
 
+data class BackCardStyleOption(
+    val id: String,
+    val name: String,
+    val price: Int,
+    val icon: String,
+    val gradientColors: List<Color>,
+    val lipColor: Color,
+    val borderColor: Color,
+    val textColor: Color
+)
+
 val PREMIUM_THEMES = listOf(
     StoreThemeOption("sky", "Pastel Gökyüzü", "☁️", 0, listOf(Color(0xFFE0F2FE), Color(0xFFEEF2FF), Color(0xFFFEF3C7)), Color(0xFF38BDF8)),
     StoreThemeOption("forest", "Sihirli Orman", "🌲", 20, listOf(Color(0xFFD1FAE5), Color(0xFFECFDF5), Color(0xFFFEF9C3)), Color(0xFF34D399)),
@@ -62,31 +73,118 @@ val PREMIUM_BUTTON_STYLES = listOf(
     StoreButtonStyleOption("crystal", "Kristal Parıltı", "💎", 70, 16.dp, Color(0xFF7DD3FC), 3.dp)
 )
 
+val PREMIUM_BACK_CARD_STYLES = listOf(
+    BackCardStyleOption(
+        id = "back_default",
+        name = "Klasik Zümrüt Kart",
+        price = 0,
+        icon = "🌿",
+        gradientColors = listOf(Color(0xFF10B981), Color(0xFF059669)),
+        lipColor = Color(0xFF047857),
+        borderColor = Color(0xFF6EE7B7),
+        textColor = Color.White
+    ),
+    BackCardStyleOption(
+        id = "back_gold",
+        name = "Kraliyet Altın Kart",
+        price = 15,
+        icon = "👑",
+        gradientColors = listOf(Color(0xFFFACC15), Color(0xFFF97316)),
+        lipColor = Color(0xFFB45309),
+        borderColor = Color(0xFFFEF08A),
+        textColor = Color(0xFF451A03)
+    ),
+    BackCardStyleOption(
+        id = "back_space",
+        name = "Uzay Mekiği Kartı",
+        price = 20,
+        icon = "🚀",
+        gradientColors = listOf(Color(0xFF1E1B4B), Color(0xFF4C1D95)),
+        lipColor = Color(0xFF0F172A),
+        borderColor = Color(0xFF818CF8),
+        textColor = Color.White
+    ),
+    BackCardStyleOption(
+        id = "back_candy",
+        name = "Şeker Pembesi Kart",
+        price = 25,
+        icon = "🍬",
+        gradientColors = listOf(Color(0xFFEC4899), Color(0xFFD946EF)),
+        lipColor = Color(0xFF9D174D),
+        borderColor = Color(0xFFFBCFE8),
+        textColor = Color.White
+    )
+)
+
 object AppAppearanceState {
     var equippedCostume by mutableStateOf("default")
-    var equippedTheme by mutableStateOf("sky")
+    var equippedTheme by mutableStateOf("theme_forest")
     var equippedFont by mutableStateOf("rounded")
     var equippedButtonStyle by mutableStateOf("classic")
+    var selectedBackCardStyle by mutableStateOf("back_default")
+    var selectedAccessory by mutableStateOf("acc_none")
+    var equippedHeaderStyle by mutableStateOf("hdr_default")
+    var equippedFooterStyle by mutableStateOf("ftr_default")
 
     fun loadFromPrefs(context: Context) {
         val prefs = context.getSharedPreferences("yazim_kasifi_store", Context.MODE_PRIVATE)
+        val accPrefs = context.getSharedPreferences("shop_accessory_prefs", Context.MODE_PRIVATE)
         equippedCostume = prefs.getString("equipped_costume", "default") ?: "default"
-        equippedTheme = prefs.getString("equipped_theme", "sky") ?: "sky"
+        equippedTheme = normalizeLivingThemeId(prefs.getString("equipped_theme", "theme_forest"))
         equippedFont = prefs.getString("equipped_font", "rounded") ?: "rounded"
         equippedButtonStyle = prefs.getString("equipped_button_style", "classic") ?: "classic"
+        selectedBackCardStyle = prefs.getString("selected_back_card_style", "back_default") ?: "back_default"
+        selectedAccessory = accPrefs.getString("selected_accessory", "acc_none") ?: "acc_none"
+        equippedHeaderStyle = prefs.getString("equipped_header_style", "hdr_default") ?: "hdr_default"
+        equippedFooterStyle = prefs.getString("equipped_footer_style", "ftr_default") ?: "ftr_default"
     }
 
-    fun getActiveThemeOption(): StoreThemeOption =
-        PREMIUM_THEMES.find { it.id == equippedTheme } ?: PREMIUM_THEMES.first()
+    fun getActiveLivingThemeSpec(): LivingThemeSpec {
+        val normalized = normalizeLivingThemeId(equippedTheme)
+        return LIVING_THEMES_CATALOG.find { it.id == normalized } ?: LIVING_THEMES_CATALOG.first()
+    }
 
-    fun getActiveFontOption(): StoreFontOption =
-        PREMIUM_FONTS.find { it.id == equippedFont } ?: PREMIUM_FONTS.first()
+    fun getActiveThemeOption(): StoreThemeOption {
+        val spec = getActiveLivingThemeSpec()
+        return StoreThemeOption(
+            id = spec.id,
+            name = spec.name.substringBefore(" &"),
+            icon = spec.emoji,
+            price = spec.price,
+            gradientColors = listOf(Color(spec.topColor), Color(spec.bottomColor)),
+            bubbleColor = Color(spec.accentColor)
+        )
+    }
 
-    fun getActiveButtonOption(): StoreButtonStyleOption =
-        PREMIUM_BUTTON_STYLES.find { it.id == equippedButtonStyle } ?: PREMIUM_BUTTON_STYLES.first()
+    fun getActiveFontOption(fontStyleId: String = equippedFont): StoreFontOption =
+        PREMIUM_FONTS.find { it.id == fontStyleId } ?: PREMIUM_FONTS.first()
 
-    fun buildAppTypography(): Typography {
-        val family = getActiveFontOption().fontFamily
+    fun getActiveButtonOption(buttonStyleId: String = equippedButtonStyle): StoreButtonStyleOption =
+        PREMIUM_BUTTON_STYLES.find { it.id == buttonStyleId } ?: PREMIUM_BUTTON_STYLES.first()
+
+    fun getActiveHeaderSpec(headerStyleId: String = equippedHeaderStyle): ChromeDesignSpec =
+        resolveHeaderDesignSpec(headerStyleId)
+
+    fun getActiveFooterSpec(footerStyleId: String = equippedFooterStyle): ChromeDesignSpec =
+        resolveFooterDesignSpec(footerStyleId)
+
+    fun getActiveBackCardOption(backCardStyleId: String = selectedBackCardStyle): BackCardStyleOption {
+        val spec = BACK_CARD_THEMES_CATALOG.find { it.id == backCardStyleId }
+            ?: BACK_CARD_THEMES_CATALOG.first()
+        return BackCardStyleOption(
+            id = spec.id,
+            name = spec.name,
+            price = spec.price,
+            icon = spec.emoji,
+            gradientColors = listOf(Color(spec.startColor), Color(spec.endColor)),
+            lipColor = Color(spec.shadowColor),
+            borderColor = Color(spec.borderColor),
+            textColor = Color(spec.textColor)
+        )
+    }
+
+    fun buildAppTypography(fontStyleId: String = equippedFont): Typography {
+        val family = getActiveFontOption(fontStyleId).fontFamily
         val defaultTypo = Typography()
         return Typography(
             displayLarge = defaultTypo.displayLarge.copy(fontFamily = family),

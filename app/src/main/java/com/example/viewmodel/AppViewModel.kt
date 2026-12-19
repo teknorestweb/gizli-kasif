@@ -267,6 +267,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun addBonusStars(stars: Int) {
+        if (stars <= 0) return
+        viewModelScope.launch {
+            storage.addBonusStars(stars)
+        }
+    }
+
+    fun addStars(stars: Int) = addBonusStars(stars)
+
     fun spendStars(amount: Int): Boolean {
         if (amount <= 0) return true
         val available = uiState.value.profile.totalStars

@@ -4,8 +4,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 object AppConstants {
-    const val APP_VERSION = "v1.4.1"
+    const val APP_VERSION = "v1.3.07"
     const val DEFAULT_PLAYER_NAME = "Minik Kâşif"
+}
+
+enum class SubjectCategory(val label: String) {
+    ALL("Tümü"),
+    TURKISH("Türkçe"),
+    MATH("Matematik"),
+    LIFE_SCIENCE("Hayat Bilgisi"),
+    ENGLISH("İngilizce")
 }
 
 enum class GameType(val id: Int) {
@@ -19,7 +27,38 @@ enum class GameType(val id: Int) {
     VOICE_DICTATION(8),
     FRIEND_DUEL(9),
     POTION_CAULDRON(10),
-    STORY_WORKSHOP(11);
+    STORY_WORKSHOP(11),
+    TRAFFIC_SIGNS(12),
+    ROCKET_MATH(13),
+    CLOCK_EXPLORER(14),
+    MULTIPLICATION_BALLOONS(15),
+    SAFE_LIFE_EXPLORER(16),
+    PLACE_VALUE_COMPARE(17),
+    SHAPES_AND_MONEY(18),
+    HEALTHY_LIVING(19),
+    SEASONS_DIRECTIONS(20),
+    CAUSE_EFFECT_MONSTER(21),
+    TIME_TRAIN_SEQUENCE(22),
+    DETECTIVE_OWL_5N1K(23),
+    CONJUNCTION_BRIDGE(24),
+    HEALTHY_HABITS_WHEEL(25),
+    TRAFFIC_SHAPE_MEANING(26),
+    REGROUPING_SUBTRACTION(27),
+    MENTAL_SUBTRACTION_SURFER(28),
+    SECRET_VAULT_MISSING(29),
+    HEALTHY_PLATE_FOOD(30),
+    SEASONAL_PRODUCE_BASKET(31),
+    HYGIENE_SAVING_HERO(32),
+    MARKET_TWO_STEP_MATH(33),
+    SAFE_CROSSING_SIMULATOR(34),
+    TRAFFIC_LIGHTS_POLICE(35),
+    ENGLISH_COLORS_NUMBERS(36),
+    ENGLISH_ANIMALS_GREETINGS(37),
+    ENGLISH_WORD_BUILDER(38),
+    ENGLISH_CLASSROOM_OBJECTS(39),
+    ENGLISH_BODY_PARTS(40),
+    ENGLISH_FRUITS_FOOD(41),
+    ENGLISH_FAMILY_FEELINGS(42);
 
     companion object {
         fun fromId(id: Int?): GameType? = entries.firstOrNull { it.id == id }
@@ -83,7 +122,9 @@ data class GameModeInfo(
     val badgeText: String,
     val accentColor: Color,
     val containerColor: Color,
-    val icon: ImageVector
+    val icon: ImageVector,
+    val subject: SubjectCategory = SubjectCategory.TURKISH,
+    val subCategory: String = ""
 )
 
 data class StorePreviewItem(
@@ -97,7 +138,7 @@ data class StorePreviewItem(
 
 enum class BottomTab(val route: String, val label: String) {
     GAMES("games", "Oyunlar"),
-    DICTIONARY("dictionary", "Sözlük"),
+    DAILY("daily", "Günlük"),
     STATS("stats", "İstatistikler"),
     STORE("store", "Mağaza")
 }

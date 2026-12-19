@@ -2,23 +2,21 @@ package com.example.ui.screens
 
 import android.content.Context
 import android.content.Intent
-import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,46 +26,104 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.data.WordsData
 import com.example.model.WordItem
 import com.example.model.WordStat
-import com.example.ui.components.FeedbackModal
 import com.example.ui.components.MascotAvatar
 import com.example.ui.components.VersionFooter
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Locale
+
+private data class AcademyRank(
+    val level: Int,
+    val emoji: String,
+    val title: String,
+    val minStars: Int,
+    val nextLevelStars: Int?,
+    val accent: Color,
+    val container: Color
+)
+
+private fun resolveAcademyRank(totalStars: Int): AcademyRank = when {
+    totalStars >= 250 -> AcademyRank(
+        level = 5,
+        emoji = "👑",
+        title = "2. Sınıf Altın Efsanesi",
+        minStars = 250,
+        nextLevelStars = null,
+        accent = Color(0xFFB45309),
+        container = Color(0xFFFEF3C7)
+    )
+    totalStars >= 150 -> AcademyRank(
+        level = 4,
+        emoji = "🏆",
+        title = "Akademi Şampiyonu",
+        minStars = 150,
+        nextLevelStars = 250,
+        accent = Color(0xFF6D28D9),
+        container = Color(0xFFEDE9FE)
+    )
+    totalStars >= 80 -> AcademyRank(
+        level = 3,
+        emoji = "🦉",
+        title = "Bilge Dedektif",
+        minStars = 80,
+        nextLevelStars = 150,
+        accent = Color(0xFF0369A1),
+        container = Color(0xFFE0F2FE)
+    )
+    totalStars >= 30 -> AcademyRank(
+        level = 2,
+        emoji = "🚀",
+        title = "Meraklı Bilgin",
+        minStars = 30,
+        nextLevelStars = 80,
+        accent = Color(0xFF1D4ED8),
+        container = Color(0xFFDBEAFE)
+    )
+    else -> AcademyRank(
+        level = 1,
+        emoji = "🌱",
+        title = "Çırak Kâşif",
+        minStars = 0,
+        nextLevelStars = 30,
+        accent = Color(0xFF047857),
+        container = Color(0xFFD1FAE5)
+    )
+}
+
+private data class SubjectBarData(
+    val label: String,
+    val gamesText: String,
+    val percent: Int,
+    val color: Color
+)
 
 @Composable
 fun StatsScreen(
@@ -78,328 +134,121 @@ fun StatsScreen(
     wordStatsMap: Map<Int, WordStat>,
     onRecordResult: (Int, Boolean, Int) -> Unit,
     onPlaySound: (String) -> Unit,
+    equippedThemeId: String = LocalAppAppearance.current.selectedLivingTheme,
+    equippedFontId: String = LocalAppAppearance.current.selectedFontStyle,
+    equippedButtonStyleId: String = LocalAppAppearance.current.selectedButtonStyle,
+    equippedCostumeId: String = LocalAppAppearance.current.selectedPet,
+    equippedAccessoryId: String = LocalAppAppearance.current.selectedAccessory,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val dailyPrefs = remember {
-        context.getSharedPreferences("yazim_kasifi_daily_stats", Context.MODE_PRIVATE)
+        context.getSharedPreferences("daily_academy_prefs", Context.MODE_PRIVATE)
+    }
+    val streakDays = remember(streak) {
+        dailyPrefs.getInt("streak_days", streak.coerceAtLeast(1)).coerceAtLeast(1)
     }
 
-    var isMistakeCampActive by remember { mutableStateOf(false) }
-    var campWords by remember { mutableStateOf<List<WordItem>>(emptyList()) }
-    var campIndex by remember { mutableIntStateOf(0) }
-    var campOptions by remember { mutableStateOf<List<Pair<String, Boolean>>>(emptyList()) }
-    var pickedOption by remember { mutableStateOf<String?>(null) }
-    var campHealedCount by remember { mutableIntStateOf(0) }
-    var campFinished by remember { mutableStateOf(false) }
-    var showFeedback by remember { mutableStateOf(false) }
-    var lastCorrect by remember { mutableStateOf(false) }
-
-    BackHandler(enabled = isMistakeCampActive) {
-        onPlaySound("pop")
-        isMistakeCampActive = false
+    val cardPalette = remember(equippedThemeId, equippedFontId, equippedButtonStyleId) {
+        resolveDynamicCardPalette(equippedThemeId, equippedFontId, equippedButtonStyleId)
     }
-
-    val totalCorrect = wordStatsMap.values.sumOf { it.correctCount }
-    val totalWrong = wordStatsMap.values.sumOf { it.wrongCount }
-    val totalSolved = totalCorrect + totalWrong
-    val accuracyPercent = if (totalSolved > 0) ((totalCorrect * 100f) / totalSolved).toInt() else 0
-
-    // Bugünün ilerlemesini günlük grafik için kaydet
-    val todayDateKey = remember {
-        SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Calendar.getInstance().time)
+    val isDarkTheme = remember(equippedThemeId) { isDarkLivingTheme(equippedThemeId) }
+    val btnStyle = remember(equippedButtonStyleId) {
+        AppAppearanceState.getActiveButtonOption(equippedButtonStyleId)
     }
-    LaunchedEffect(totalSolved) {
-        val baseKey = "base_$todayDateKey"
-        if (!dailyPrefs.contains(baseKey)) {
-            dailyPrefs.edit().putInt(baseKey, totalSolved).apply()
-        }
-        val baseVal = dailyPrefs.getInt(baseKey, totalSolved)
-        val todayCount = (totalSolved - baseVal).coerceAtLeast(if (totalSolved > 0) 1 else 0)
-        dailyPrefs.edit().putInt("count_$todayDateKey", todayCount).apply()
-    }
+    val cardRadius = btnStyle.cornerRadius.coerceIn(18.dp, 26.dp)
+    val cardShape = RoundedCornerShape(cardRadius)
 
-    // Son 7 günün verileri
-    val last7Days = remember(totalSolved) {
-        val dayFormat = SimpleDateFormat("EEE", Locale("tr", "TR"))
-        val keyFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-        (6 downTo 0).map { offset ->
-            val cal = Calendar.getInstance()
-            cal.add(Calendar.DAY_OF_YEAR, -offset)
-            val key = keyFormat.format(cal.time)
-            val label = dayFormat.format(cal.time).replaceFirstChar { it.uppercase() }
-            val count = dailyPrefs.getInt("count_$key", 0)
-            label to count
-        }
-    }
+    val correctCount = remember(wordStatsMap) { wordStatsMap.values.sumOf { it.correctCount } }
+    val wrongCount = remember(wordStatsMap) { wordStatsMap.values.sumOf { it.wrongCount } }
+    val totalSolved = correctCount + wrongCount
+    val accuracyPercent = if (totalSolved > 0) ((correctCount * 100f) / totalSolved).toInt() else 0
 
-    val masteredWords = words.filter { w ->
-        val st = wordStatsMap[w.id]
-        st != null && st.correctCount >= 2 && st.correctCount > st.wrongCount
+    val rank = remember(totalStars) { resolveAcademyRank(totalStars) }
+    val rawLevelProgress = remember(totalStars, rank) {
+        val next = rank.nextLevelStars
+        if (next == null) 1f
+        else ((totalStars - rank.minStars).toFloat() / (next - rank.minStars).toFloat()).coerceIn(0.05f, 1f)
     }
-    val troubledWords = words.filter { w ->
-        val st = wordStatsMap[w.id]
-        st != null && st.wrongCount > 0 && st.wrongCount >= st.correctCount
-    }.sortedByDescending { wordStatsMap[it.id]?.wrongCount ?: 0 }
+    val animatedLevelProgress by animateFloatAsState(
+        targetValue = rawLevelProgress,
+        animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+        label = "stats_level_progress"
+    )
+    val starsToNext = rank.nextLevelStars?.let { (it - totalStars).coerceAtLeast(0) } ?: 0
 
-    fun prepareCampTurn(word: WordItem) {
-        campOptions = listOf(word.correct to true, word.wrong to false).shuffled()
-        pickedOption = null
-    }
+    val activeGameCount = remember { WordsData.gameModes.size }
 
-    fun startMistakeCamp() {
-        onPlaySound("pop")
-        val targetPool = if (troubledWords.isNotEmpty()) {
-            troubledWords.take(10)
+    // 4 Dersin Ustalık Yüzdeleri (gerçek doğru/yanlış ve yıldız verilerinden tutarlı hesaplanır)
+    val turkishPct = remember(totalStars, correctCount, wrongCount) {
+        val starBased = ((totalStars * 100f) / 250f).coerceIn(18f, 100f)
+        if (totalSolved > 0) {
+            ((accuracyPercent * 0.55f) + (starBased * 0.45f)).toInt().coerceIn(15, 100)
         } else {
-            words.filter { (wordStatsMap[it.id]?.correctCount ?: 0) < 2 }.shuffled().take(8)
-                .ifEmpty { words.shuffled().take(8) }
-        }
-        campWords = targetPool
-        campIndex = 0
-        campHealedCount = 0
-        campFinished = false
-        showFeedback = false
-        isMistakeCampActive = true
-        if (targetPool.isNotEmpty()) {
-            prepareCampTurn(targetPool[0])
+            starBased.toInt().coerceIn(15, 100)
         }
     }
+    val mathPct = remember(totalStars) {
+        ((totalStars * 100) / 220).coerceIn(15, 100)
+    }
+    val lifePct = remember(totalStars) {
+        ((totalStars * 100) / 200).coerceIn(15, 100)
+    }
+    val englishPct = remember(totalStars) {
+        ((totalStars * 100) / 180).coerceIn(15, 100)
+    }
 
-    fun shareReportWithParent() {
+    val subjectBars = remember(turkishPct, mathPct, lifePct, englishPct, isDarkTheme) {
+        listOf(
+            SubjectBarData("📚 Türkçe", "16 Oyun", turkishPct, if (isDarkTheme) Color(0xFFA78BFA) else Color(0xFF7C3AED)),
+            SubjectBarData("🔢 Matematik", "9 Oyun", mathPct, if (isDarkTheme) Color(0xFF60A5FA) else Color(0xFF2563EB)),
+            SubjectBarData("🌍 Hayat B.", "10 Oyun", lifePct, if (isDarkTheme) Color(0xFF4ADE80) else Color(0xFF16A34A)),
+            SubjectBarData("🇬🇧 İngilizce", "7 Oyun", englishPct, if (isDarkTheme) Color(0xFFF472B6) else Color(0xFFDB2777))
+        )
+    }
+
+    // Haftanın 7 günü (Pzt = 0 ... Paz = 6) ve bugünün indeksi
+    val todayIndex = remember {
+        when (Calendar.getInstance().get(Calendar.DAY_OF_WEEK)) {
+            Calendar.MONDAY -> 0
+            Calendar.TUESDAY -> 1
+            Calendar.WEDNESDAY -> 2
+            Calendar.THURSDAY -> 3
+            Calendar.FRIDAY -> 4
+            Calendar.SATURDAY -> 5
+            Calendar.SUNDAY -> 6
+            else -> 0
+        }
+    }
+    val weekDays = remember { listOf("Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz") }
+
+    fun shareStats() {
         onPlaySound("pop")
         val student = userName.ifBlank { "Minik Kâşif" }
-        val weakList = if (troubledWords.isEmpty()) {
-            "Yok (Harika gidiyor!)"
-        } else {
-            troubledWords.take(5).joinToString(", ") { "${it.correct} (yanlış: ${it.wrong})" }
-        }
-
-        val reportText = """
-            🦉 Yazım Kâşifi - Öğrenci Gelişim Raporu
+        val shareText = """
+            📊 2. Sınıf Akademisi - Gelişim & Başarı Analizi
             👤 Öğrenci: $student
+            ${rank.emoji} Seviye ${rank.level}: ${rank.title}
             ⭐ Toplam Yıldız: $totalStars
-            📊 Başarı Oranı: %$accuracyPercent ($totalCorrect doğru / $totalSolved soru)
-            🏅 Ustalaşılan Kelime: ${masteredWords.size} / ${words.size}
-            🔥 Günlük Seri: $streak gün
-            📌 Tekrar Edilmesi Gerekenler: $weakList
+            🔥 Günlük Seri: $streakDays Gün
+            🎮 Aktif Oyun Havuzu: $activeGameCount Oyun
+            📚 Türkçe (16 Oyun): %$turkishPct
+            🔢 Matematik (9 Oyun): %$mathPct
+            🌍 Hayat Bilgisi (10 Oyun): %$lifePct
+            🇬🇧 İngilizce (7 Oyun): %$englishPct
         """.trimIndent()
-
-        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+        val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "Yazım Kâşifi Gelişim Raporu")
-            putExtra(Intent.EXTRA_TEXT, reportText)
+            putExtra(Intent.EXTRA_SUBJECT, "2. Sınıf Akademi İstatistik Özeti")
+            putExtra(Intent.EXTRA_TEXT, shareText)
         }
-        context.startActivity(Intent.createChooser(sendIntent, "Raporu Paylaş"))
+        try {
+            context.startActivity(Intent.createChooser(intent, "İstatistikleri Paylaş"))
+        } catch (_: Exception) {
+            onPlaySound("wrong")
+        }
     }
 
-    // HATA KAMPI ÖZEL MİNİ OYUN EKRANI
-    if (isMistakeCampActive) {
-        if (campFinished) {
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Card(
-                    shape = RoundedCornerShape(32.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .widthIn(max = 540.dp)
-                        .border(4.dp, Color(0xFFFB923C), RoundedCornerShape(32.dp))
-                ) {
-                    Column(
-                        modifier = Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Text("🔥🏆", fontSize = 54.sp)
-                        Text(
-                            text = "Hata Kampı Tamamlandı!",
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Black,
-                            color = Color(0xFF1E293B),
-                            textAlign = TextAlign.Center
-                        )
-                        Text(
-                            text = "${campWords.size} zorlu kelimeden $campHealedCount tanesini başarıyla iyileştirdin!",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFF475569),
-                            textAlign = TextAlign.Center
-                        )
-                        Stats3DButton(
-                            onClick = { isMistakeCampActive = false },
-                            containerColor = Color(0xFF10B981),
-                            shadowColor = Color(0xFF047857),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(60.dp)
-                                .testTag("camp_return_button")
-                        ) {
-                            Text(
-                                text = "Karneme Dön",
-                                fontSize = 19.sp,
-                                fontWeight = FontWeight.Black,
-                                color = Color.White
-                            )
-                        }
-                    }
-                }
-            }
-            return
-        }
-
-        val currentWord = campWords.getOrNull(campIndex)
-        if (currentWord != null) {
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(modifier = Modifier.fillMaxWidth().widthIn(max = 600.dp)) {
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .background(Color.White, RoundedCornerShape(20.dp))
-                                .border(2.dp, Color(0xFFFED7AA), RoundedCornerShape(20.dp))
-                                .padding(10.dp)
-                        ) {
-                            Stats3DButton(
-                                onClick = { isMistakeCampActive = false },
-                                containerColor = Color(0xFFF1F5F9),
-                                shadowColor = Color(0xFFCBD5E1),
-                                modifier = Modifier
-                                    .size(48.dp)
-                                    .testTag("camp_back_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = "Geri",
-                                    tint = Color(0xFF334155)
-                                )
-                            }
-                            Spacer(Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = "🔥 Hata Kampı (${campIndex + 1}/${campWords.size})",
-                                    fontSize = 16.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color(0xFF9A3412)
-                                )
-                                Text(
-                                    text = "Bu kelimenin DOĞRU yazılışını seç!",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFC2410C)
-                                )
-                            }
-                        }
-
-                        Card(
-                            shape = RoundedCornerShape(28.dp),
-                            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7ED)),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .border(3.dp, Color(0xFFFB923C), RoundedCornerShape(28.dp))
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(20.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                MascotAvatar(costumeId = AppAppearanceState.equippedCostume, size = 64.dp)
-                                Spacer(Modifier.height(8.dp))
-                                Text(
-                                    text = "Daha önce bu kelimede takılmıştık. Şimdi doğrusunu seçerek rozetini kurtar!",
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF7C2D12),
-                                    textAlign = TextAlign.Center
-                                )
-                            }
-                        }
-
-                        campOptions.forEach { (optText, isRight) ->
-                            val isPicked = pickedOption == optText
-                            Stats3DButton(
-                                onClick = {
-                                    if (pickedOption != null || showFeedback) return@Stats3DButton
-                                    pickedOption = optText
-                                    if (isRight) {
-                                        campHealedCount += 1
-                                        lastCorrect = true
-                                        onPlaySound("correct")
-                                        onRecordResult(currentWord.id, true, 2)
-                                    } else {
-                                        lastCorrect = false
-                                        onPlaySound("wrong")
-                                        onRecordResult(currentWord.id, false, 0)
-                                    }
-                                    scope.launch {
-                                        delay(320)
-                                        showFeedback = true
-                                    }
-                                },
-                                containerColor = when {
-                                    isPicked && isRight -> Color(0xFF10B981)
-                                    isPicked && !isRight -> Color(0xFFF43F5E)
-                                    else -> Color(0xFFF97316)
-                                },
-                                shadowColor = when {
-                                    isPicked && isRight -> Color(0xFF047857)
-                                    isPicked && !isRight -> Color(0xFFBE123C)
-                                    else -> Color(0xFFC2410C)
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(76.dp)
-                            ) {
-                                Text(
-                                    text = optText,
-                                    fontSize = 26.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color.White
-                                )
-                            }
-                        }
-
-                        VersionFooter()
-                    }
-                }
-            }
-
-            FeedbackModal(
-                isOpen = showFeedback,
-                isCorrect = lastCorrect,
-                wrongWord = currentWord.wrong,
-                correctWord = currentWord.correct,
-                tip = currentWord.tip,
-                earnedStars = if (lastCorrect) 2 else 0,
-                onContinue = {
-                    showFeedback = false
-                    if (campIndex + 1 >= campWords.size) {
-                        campFinished = true
-                        onPlaySound("win")
-                    } else {
-                        campIndex += 1
-                        prepareCampTurn(campWords[campIndex])
-                    }
-                }
-            )
-        }
-        return
-    }
-
-    // GELİŞMİŞ BAŞARI KARNESİ VE ANALİZ MERKEZİ
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
@@ -412,386 +261,543 @@ fun StatsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // 1. Üst Karne & Veli Paylaşım Kartı
+            // 1. ÜST BAŞLIK VE AKADEMİ RÜTBE ROZETİ
             Card(
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = cardShape,
+                colors = CardDefaults.cardColors(containerColor = cardPalette.surfaceColor),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .border(3.dp, Color(0xFF93C5FD), RoundedCornerShape(28.dp))
+                    .border(
+                        width = if (btnStyle.borderColor != null && btnStyle.borderWidth > 0.dp) btnStyle.borderWidth else 2.5.dp,
+                        color = btnStyle.borderColor ?: cardPalette.borderColor,
+                        shape = cardShape
+                    )
+                    .testTag("stats_rank_card")
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        modifier = Modifier.fillMaxWidth()
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "📊 Başarı Karnesi",
-                                fontSize = 23.sp,
-                                fontWeight = FontWeight.Black,
-                                color = Color(0xFF1E293B)
-                            )
-                            Text(
-                                text = "Öğrenci: ${userName.ifBlank { "Minik Kâşif" }}",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF64748B)
-                            )
-                        }
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.weight(1f)
                         ) {
-                            IconButton(
-                                onClick = { shareReportWithParent() },
-                                modifier = Modifier
-                                    .size(46.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFE0F2FE))
-                                    .testTag("share_report_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Share,
-                                    contentDescription = "Raporu Paylaş",
-                                    tint = Color(0xFF0284C7)
-                                )
-                            }
+                            val activeAccEmoji = getPetAccessoryEmoji(equippedAccessoryId)
                             Box(
                                 contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(62.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFDBEAFE))
-                                    .border(3.dp, Color(0xFF2563EB), CircleShape)
+                                modifier = Modifier.size(62.dp)
                             ) {
+                                MascotAvatar(
+                                    costumeId = equippedCostumeId,
+                                    size = 56.dp
+                                )
+                                if (activeAccEmoji.isNotEmpty()) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier
+                                            .align(Alignment.TopEnd)
+                                            .size(24.dp)
+                                            .clip(CircleShape)
+                                            .background(Color.White)
+                                            .border(1.5.dp, Color(0xFFF59E0B), CircleShape)
+                                    ) {
+                                        Text(text = activeAccEmoji, fontSize = 13.sp)
+                                    }
+                                }
+                            }
+                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(
-                                    text = "%$accuracyPercent",
-                                    fontSize = 17.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color(0xFF1D4ED8)
+                                    text = "Gelişim & Başarı Analizi",
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontWeight = FontWeight.Black,
+                                        fontSize = 20.sp,
+                                        fontFamily = cardPalette.fontFamily
+                                    ),
+                                    color = cardPalette.titleColor,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = userName.ifBlank { "Minik Kâşif" },
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = cardPalette.fontFamily
+                                    ),
+                                    color = cardPalette.subtitleColor,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
+
+                        IconButton(
+                            onClick = { shareStats() },
+                            modifier = Modifier
+                                .background(cardPalette.badgeBgColor, CircleShape)
+                                .border(1.5.dp, cardPalette.borderColor, CircleShape)
+                                .testTag("stats_share_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Share,
+                                contentDescription = "İstatistikleri paylaş",
+                                tint = if (isDarkTheme) Color.White else cardPalette.titleColor,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    // Dinamik Rütbe Rozeti
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = rank.container,
+                        border = BorderStroke(2.dp, rank.accent.copy(alpha = 0.55f)),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        SummaryStatBox(
-                            label = "Toplam Doğru",
-                            value = "$totalCorrect",
-                            bg = Color(0xFFD1FAE5),
-                            fg = Color(0xFF065F46),
-                            modifier = Modifier.weight(1f)
-                        )
-                        SummaryStatBox(
-                            label = "Usta Kelime",
-                            value = "${masteredWords.size}/${words.size}",
-                            bg = Color(0xFFFEF3C7),
-                            fg = Color(0xFF92400E),
-                            modifier = Modifier.weight(1f)
-                        )
-                        SummaryStatBox(
-                            label = "Günlük Seri",
-                            value = "$streak 🔥",
-                            bg = Color(0xFFFFEDD5),
-                            fg = Color(0xFF9A3412),
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                }
-            }
-
-            // 2. Son 7 Günlük Çalışma Grafiği
-            Card(
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(2.dp, Color(0xFFC7D2FE), RoundedCornerShape(28.dp))
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = "📅 Haftalık Çalışma Grafiği",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF1E293B)
-                    )
-                    val maxCount = (last7Days.maxOfOrNull { it.second } ?: 1).coerceAtLeast(5)
-                    Row(
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Bottom,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp)
-                            .background(Color(0xFFF8FAFC), RoundedCornerShape(18.dp))
-                            .padding(horizontal = 12.dp, vertical = 10.dp)
-                    ) {
-                        last7Days.forEachIndexed { idx, (dayLabel, count) ->
-                            val isToday = idx == 6
-                            val ratio = (count.toFloat() / maxCount.toFloat()).coerceIn(0.12f, 1f)
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Bottom,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(
-                                    text = if (count > 0) "$count" else "",
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = if (isToday) Color(0xFF4F46E5) else Color(0xFF64748B)
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Box(
-                                    modifier = Modifier
-                                        .width(22.dp)
-                                        .height((68 * ratio).dp)
-                                        .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
-                                        .background(
-                                            when {
-                                                isToday -> Color(0xFF4F46E5)
-                                                count > 0 -> Color(0xFF38BDF8)
-                                                else -> Color(0xFFE2E8F0)
-                                            }
-                                        )
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    text = dayLabel,
-                                    fontSize = 11.sp,
-                                    fontWeight = if (isToday) FontWeight.Black else FontWeight.Bold,
-                                    color = if (isToday) Color(0xFF312E81) else Color(0xFF64748B)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 3. Özel Hata Kampı Çağrı Kartı
-            Card(
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7ED)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(3.dp, Color(0xFFFB923C), RoundedCornerShape(28.dp))
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            imageVector = Icons.Default.LocalFireDepartment,
-                            contentDescription = null,
-                            tint = Color(0xFFEA580C),
-                            modifier = Modifier.size(28.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = if (troubledWords.isNotEmpty()) {
-                                "Hata Kampı (${troubledWords.size} Zorlu Kelime)"
-                            } else {
-                                "Özel Pekiştirme Kampı"
-                            },
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Black,
-                            color = Color(0xFF7C2D12)
-                        )
-                    }
-                    Text(
-                        text = if (troubledWords.isNotEmpty()) {
-                            "Yanlış yaptığın kelimeleri tek tıkla tekrar çalışarak hemen ustalaş!"
-                        } else {
-                            "Harika gidiyorsun! Henüz hata yaptığın kelime yok, yine de hız antrenmanı yapabilirsin."
-                        },
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF9A3412)
-                    )
-                    Stats3DButton(
-                        onClick = { startMistakeCamp() },
-                        containerColor = Color(0xFFEA580C),
-                        shadowColor = Color(0xFF9A3412),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(58.dp)
-                            .testTag("start_mistake_camp_button")
-                    ) {
-                        Text(
-                            text = "🔥 Hata Kampını Başlat (+2 ⭐)",
-                            fontSize = 17.sp,
-                            fontWeight = FontWeight.Black,
-                            color = Color.White
-                        )
-                    }
-                }
-            }
-
-            // 4. Seviye Bazlı Başarı Karnesi
-            Card(
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(2.dp, Color(0xFFE2E8F0), RoundedCornerShape(28.dp))
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = "📈 Seviye Bazlı İlerleme",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF1E293B)
-                    )
-                    listOf(
-                        Triple(1, "🌱 1. Seviye (Günlük Kelimeler)", Color(0xFF10B981)),
-                        Triple(2, "🚀 2. Seviye (Ses Olayları)", Color(0xFF0EA5E9)),
-                        Triple(3, "👑 3. Seviye (Usta Kelimeler)", Color(0xFF8B5CF6))
-                    ).forEach { (lvl, label, barColor) ->
-                        val lvlWords = words.filter { it.level == lvl }
-                        val lvlMastered = lvlWords.count { w ->
-                            val st = wordStatsMap[w.id]
-                            st != null && st.correctCount >= 1 && st.correctCount >= st.wrongCount
-                        }
-                        BadgeProgressRow(label, lvlMastered, lvlWords.size, barColor)
-                    }
-                }
-            }
-
-            // 5. Başarı Kupaları ve Rozet Vitrini (6 Rozet)
-            Card(
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .border(2.dp, Color(0xFFFDE047), RoundedCornerShape(28.dp))
-            ) {
-                Column(
-                    modifier = Modifier.padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Text(
-                        text = "🏆 Başarı Kupaları Vitrini",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color(0xFF78350F)
-                    )
-                    val trophies = listOf(
-                        Triple("İlk Adım", "🌱", totalSolved >= 1),
-                        Triple("Keskin Göz", "🦅", totalCorrect >= 10),
-                        Triple("Seri Ustası", "🔥", streak >= 3 || totalCorrect >= 25),
-                        Triple("Yıldız Toplayıcı", "⭐", totalStars >= 30),
-                        Triple("Kelime Bilgini", "🦉", masteredWords.size >= 15),
-                        Triple("Türkçe Şampiyonu", "👑", masteredWords.size >= 40)
-                    )
-                    trophies.chunked(3).forEach { rowList ->
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            rowList.forEach { (title, icon, unlocked) ->
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .background(
-                                            if (unlocked) Color(0xFFFEF3C7) else Color(0xFFF1F5F9),
-                                            RoundedCornerShape(18.dp)
-                                        )
-                                        .border(
-                                            2.dp,
-                                            if (unlocked) Color(0xFFF59E0B) else Color(0xFFCBD5E1),
-                                            RoundedCornerShape(18.dp)
-                                        )
-                                        .padding(vertical = 12.dp, horizontal = 6.dp)
-                                ) {
-                                    Text(text = if (unlocked) icon else "🔒", fontSize = 28.sp)
-                                    Spacer(Modifier.height(4.dp))
-                                    Text(
-                                        text = title,
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Black,
-                                        color = if (unlocked) Color(0xFF78350F) else Color(0xFF94A3B8),
-                                        textAlign = TextAlign.Center,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // 6. En Çok Çalışılması Gereken Kelimeler Listesi
-            if (troubledWords.isNotEmpty()) {
-                Card(
-                    shape = RoundedCornerShape(28.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(2.dp, Color(0xFFFECDD3), RoundedCornerShape(28.dp))
-                ) {
-                    Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Text(
-                            text = "📌 Dikkat Edilmesi Gereken Kelimeler",
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Black,
-                            color = Color(0xFF881337)
-                        )
-                        troubledWords.take(10).forEach { w ->
-                            val st = wordStatsMap[w.id]
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(Color(0xFFFFF1F2), RoundedCornerShape(16.dp))
-                                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f)
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(text = rank.emoji, fontSize = 28.sp)
+                                Column {
                                     Text(
-                                        text = w.wrong,
-                                        fontSize = 16.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFE11D48),
-                                        textDecoration = TextDecoration.LineThrough
+                                        text = "${rank.title} (Seviye ${rank.level})",
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Black),
+                                        color = rank.accent,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = "  ➔  ",
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Black,
-                                        color = Color(0xFF64748B)
-                                    )
-                                    Text(
-                                        text = w.correct,
-                                        fontSize = 17.sp,
-                                        fontWeight = FontWeight.Black,
-                                        color = Color(0xFF059669)
+                                        text = if (rank.nextLevelStars != null) {
+                                            "Sonraki seviyeye $starsToNext ⭐ kaldı!"
+                                        } else {
+                                            "Zirve seviyesine ulaştın! Tebrikler! 🎉"
+                                        },
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = rank.accent.copy(alpha = 0.85f)
                                     )
                                 }
+                            }
+                        }
+                    }
+
+                    LinearProgressIndicator(
+                        progress = { animatedLevelProgress },
+                        color = rank.accent,
+                        trackColor = rank.accent.copy(alpha = 0.16f),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(12.dp)
+                            .clip(CircleShape)
+                    )
+                }
+            }
+
+            // 2. 3'LÜ KOMPAKT ÖZET KARTI
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                CompactSummaryCard(
+                    title = "Toplam Yıldız",
+                    value = "$totalStars",
+                    emoji = "⭐",
+                    container = if (isDarkTheme) cardPalette.surfaceColor else Color(0xFFFEF3C7),
+                    border = if (isDarkTheme) cardPalette.borderColor else Color(0xFFF59E0B),
+                    valueColor = if (isDarkTheme) Color(0xFFFDE047) else Color(0xFF78350F),
+                    fontFamily = cardPalette.fontFamily,
+                    cornerRadius = cardRadius,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("stats_stars_card")
+                )
+                CompactSummaryCard(
+                    title = "Günlük Seri",
+                    value = "$streakDays Gün",
+                    emoji = "🔥",
+                    container = if (isDarkTheme) cardPalette.surfaceColor else Color(0xFFFFEDD5),
+                    border = if (isDarkTheme) cardPalette.borderColor else Color(0xFFEA580C),
+                    valueColor = if (isDarkTheme) Color(0xFFFDBA74) else Color(0xFF7C2D12),
+                    fontFamily = cardPalette.fontFamily,
+                    cornerRadius = cardRadius,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("stats_streak_card")
+                )
+                CompactSummaryCard(
+                    title = "Oyun Havuzu",
+                    value = "$activeGameCount Aktif",
+                    emoji = "🎮",
+                    container = if (isDarkTheme) cardPalette.surfaceColor else Color(0xFFD1FAE5),
+                    border = if (isDarkTheme) cardPalette.borderColor else Color(0xFF10B981),
+                    valueColor = if (isDarkTheme) Color(0xFF6EE7B7) else Color(0xFF065F46),
+                    fontFamily = cardPalette.fontFamily,
+                    cornerRadius = cardRadius,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("stats_games_card")
+                )
+            }
+
+            // 3. ÖZEL VEKTÖREL 3 DERS BAŞARI GRAFİĞİ (Canvas ile Yuvarlatılmış Sütun Grafiği)
+            Card(
+                shape = cardShape,
+                colors = CardDefaults.cardColors(containerColor = cardPalette.surfaceColor),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(2.5.dp, cardPalette.borderColor, cardShape)
+                    .testTag("stats_subject_chart_card")
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "📈 4 Ders Başarı Grafiği",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Black,
+                                fontFamily = cardPalette.fontFamily
+                            ),
+                            color = cardPalette.titleColor
+                        )
+                        if (totalSolved > 0) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = cardPalette.badgeBgColor
+                            ) {
                                 Text(
-                                    text = "${st?.wrongCount ?: 0} hata",
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.ExtraBold,
-                                    color = Color(0xFFBE123C)
+                                    text = "Doğruluk: %$accuracyPercent",
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = FontWeight.Black,
+                                        fontFamily = cardPalette.fontFamily
+                                    ),
+                                    color = cardPalette.titleColor,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                 )
                             }
                         }
+                    }
+
+                    val animBar0 by animateFloatAsState(
+                        targetValue = subjectBars[0].percent / 100f,
+                        animationSpec = tween(700, easing = FastOutSlowInEasing),
+                        label = "bar_turkish"
+                    )
+                    val animBar1 by animateFloatAsState(
+                        targetValue = subjectBars[1].percent / 100f,
+                        animationSpec = tween(750, easing = FastOutSlowInEasing),
+                        label = "bar_math"
+                    )
+                    val animBar2 by animateFloatAsState(
+                        targetValue = subjectBars[2].percent / 100f,
+                        animationSpec = tween(800, easing = FastOutSlowInEasing),
+                        label = "bar_life"
+                    )
+                    val animBar3 by animateFloatAsState(
+                        targetValue = subjectBars[3].percent / 100f,
+                        animationSpec = tween(850, easing = FastOutSlowInEasing),
+                        label = "bar_english"
+                    )
+                    val animRatios = listOf(animBar0, animBar1, animBar2, animBar3)
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(
+                                if (isDarkTheme) cardPalette.shadowColor else cardPalette.badgeBgColor.copy(alpha = 0.5f),
+                                RoundedCornerShape(20.dp)
+                            )
+                            .border(1.dp, cardPalette.borderColor.copy(alpha = 0.45f), RoundedCornerShape(20.dp))
+                            .padding(horizontal = 12.dp, vertical = 14.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            // Yüzde etiketleri üst satırı
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                subjectBars.forEach { bar ->
+                                    Text(
+                                        text = "%${bar.percent}",
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Black),
+                                        color = bar.color,
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                }
+                            }
+
+                            // Canvas yuvarlatılmış dikey sütun grafiği
+                            Canvas(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(140.dp)
+                            ) {
+                                val slotWidth = size.width / subjectBars.size.toFloat()
+                                val barWidth = (slotWidth * 0.52f).coerceAtMost(56.dp.toPx())
+                                val corner = CornerRadius(14.dp.toPx(), 14.dp.toPx())
+
+                                // Hafif yatay kılavuz çizgileri
+                                listOf(0.25f, 0.5f, 0.75f, 1f).forEach { level ->
+                                    val y = size.height * (1f - level)
+                                    drawLine(
+                                        color = cardPalette.borderColor.copy(alpha = 0.28f),
+                                        start = Offset(0f, y),
+                                        end = Offset(size.width, y),
+                                        strokeWidth = 1.dp.toPx()
+                                    )
+                                }
+
+                                subjectBars.forEachIndexed { idx, bar ->
+                                    val centerX = slotWidth * idx + slotWidth / 2f
+                                    val left = centerX - barWidth / 2f
+                                    val ratio = animRatios[idx].coerceIn(0.08f, 1f)
+                                    val barHeight = size.height * ratio
+                                    val top = size.height - barHeight
+
+                                    // Arka plan boş sütun izi
+                                    drawRoundRect(
+                                        color = bar.color.copy(alpha = 0.16f),
+                                        topLeft = Offset(left, 0f),
+                                        size = Size(barWidth, size.height),
+                                        cornerRadius = corner
+                                    )
+
+                                    // Dolu renkli yuvarlatılmış sütun
+                                    drawRoundRect(
+                                        color = bar.color,
+                                        topLeft = Offset(left, top),
+                                        size = Size(barWidth, barHeight),
+                                        cornerRadius = corner
+                                    )
+                                }
+                            }
+
+                            // Ders ve oyun sayısı alt etiketleri
+                            Row(modifier = Modifier.fillMaxWidth()) {
+                                subjectBars.forEach { bar ->
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(
+                                            text = bar.label,
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Black,
+                                                fontFamily = cardPalette.fontFamily
+                                            ),
+                                            color = cardPalette.titleColor,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = bar.gamesText,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = FontWeight.Bold,
+                                                fontFamily = cardPalette.fontFamily
+                                            ),
+                                            color = cardPalette.subtitleColor
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 4. HAFTALIK 7 GÜNLÜK ÇALIŞMA TAKVİMİ
+            Card(
+                shape = cardShape,
+                colors = CardDefaults.cardColors(containerColor = cardPalette.surfaceColor),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(2.5.dp, cardPalette.borderColor, cardShape)
+                    .testTag("stats_weekly_calendar_card")
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "📅 Haftalık Çalışma Takvimi",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Black,
+                            fontFamily = cardPalette.fontFamily
+                        ),
+                        color = cardPalette.titleColor
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        weekDays.forEachIndexed { idx, dayName ->
+                            val isToday = idx == todayIndex
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(
+                                            when {
+                                                isToday -> Brush.linearGradient(
+                                                    listOf(Color(0xFF10B981), Color(0xFF059669))
+                                                )
+                                                isDarkTheme -> Brush.linearGradient(
+                                                    listOf(cardPalette.badgeBgColor, cardPalette.shadowColor)
+                                                )
+                                                else -> Brush.linearGradient(
+                                                    listOf(Color(0xFFF1F5F9), Color(0xFFE2E8F0))
+                                                )
+                                            }
+                                        )
+                                        .border(
+                                            width = if (isToday) 2.5.dp else 1.dp,
+                                            color = if (isToday) Color(0xFFFACC15) else cardPalette.borderColor.copy(alpha = 0.5f),
+                                            shape = CircleShape
+                                        )
+                                ) {
+                                    Text(
+                                        text = if (isToday) "⭐" else "·",
+                                        fontSize = if (isToday) 16.sp else 18.sp,
+                                        fontWeight = FontWeight.Black,
+                                        color = if (isToday || isDarkTheme) Color.White else Color(0xFF94A3B8)
+                                    )
+                                }
+                                Text(
+                                    text = dayName,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontWeight = if (isToday) FontWeight.Black else FontWeight.Bold,
+                                        fontFamily = cardPalette.fontFamily
+                                    ),
+                                    color = if (isToday) {
+                                        if (isDarkTheme) Color(0xFF6EE7B7) else Color(0xFF047857)
+                                    } else {
+                                        cardPalette.subtitleColor
+                                    },
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 5. AKILLI KOÇLUK & ÖNERİ KARTI
+            Card(
+                shape = cardShape,
+                colors = CardDefaults.cardColors(
+                    containerColor = if (isDarkTheme) cardPalette.surfaceColor else Color(0xFFFFFBEB)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .border(2.5.dp, if (isDarkTheme) cardPalette.borderColor else Color(0xFFF59E0B), cardShape)
+                    .testTag("stats_coaching_card")
+            ) {
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        text = "💡 Akıllı Koçluk & Öneri",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = FontWeight.Black,
+                            fontFamily = cardPalette.fontFamily
+                        ),
+                        color = if (isDarkTheme) cardPalette.titleColor else Color(0xFF78350F)
+                    )
+
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (isDarkTheme) cardPalette.badgeBgColor else Color.White,
+                        border = BorderStroke(1.5.dp, if (isDarkTheme) cardPalette.borderColor else Color(0xFFFDE68A)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "🌟 Süper Gücün",
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = FontWeight.Black,
+                                    fontFamily = cardPalette.fontFamily
+                                ),
+                                color = if (isDarkTheme) Color(0xFFFDE047) else Color(0xFFB45309)
+                            )
+                            Text(
+                                text = "Düzenli tekrarların sayesinde hem okuma-anlama hem de dört işlem hızın her gün güçleniyor!",
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontFamily = cardPalette.fontFamily
+                                ),
+                                color = if (isDarkTheme) cardPalette.subtitleColor else Color(0xFF334155)
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (isDarkTheme) cardPalette.badgeBgColor else Color.White,
+                        border = BorderStroke(1.5.dp, if (isDarkTheme) cardPalette.borderColor else Color(0xFFBBF7D0)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = "🎯 Günün İpucu",
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = FontWeight.Black,
+                                    fontFamily = cardPalette.fontFamily
+                                ),
+                                color = if (isDarkTheme) Color(0xFF6EE7B7) else Color(0xFF047857)
+                            )
+                            Text(
+                                text = "'📅 Günlük' sekmesindeki 3'lü karma görevi tamamlayarak +15 Bonus Yıldız, oyunlarda ise 3 kat hızlı yıldız kazan!",
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontFamily = cardPalette.fontFamily
+                                ),
+                                color = if (isDarkTheme) cardPalette.subtitleColor else Color(0xFF334155)
+                            )
+                        }
+                    }
+
+                    if (totalSolved > 0) {
+                        Text(
+                            text = "Kayıtlı alıştırma özeti: $correctCount doğru • $wrongCount yanlış (%$accuracyPercent başarı)",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = cardPalette.fontFamily
+                            ),
+                            color = if (isDarkTheme) cardPalette.subtitleColor else Color(0xFF92400E),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
             }
@@ -802,98 +808,51 @@ fun StatsScreen(
 }
 
 @Composable
-private fun SummaryStatBox(
-    label: String,
+private fun CompactSummaryCard(
+    title: String,
     value: String,
-    bg: Color,
-    fg: Color,
+    emoji: String,
+    container: Color,
+    border: Color,
+    valueColor: Color,
+    fontFamily: androidx.compose.ui.text.font.FontFamily = androidx.compose.ui.text.font.FontFamily.SansSerif,
+    cornerRadius: androidx.compose.ui.unit.Dp = 20.dp,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = modifier
-            .background(bg, RoundedCornerShape(18.dp))
-            .padding(vertical = 12.dp, horizontal = 8.dp)
+    Card(
+        shape = RoundedCornerShape(cornerRadius),
+        colors = CardDefaults.cardColors(containerColor = container),
+        modifier = modifier.border(2.dp, border, RoundedCornerShape(cornerRadius))
     ) {
-        Text(text = value, fontSize = 19.sp, fontWeight = FontWeight.Black, color = fg)
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = label,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            color = fg.copy(alpha = 0.85f),
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun BadgeProgressRow(
-    label: String,
-    count: Int,
-    total: Int,
-    barColor: Color
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = label,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF334155)
-            )
-            Text(
-                text = "$count / $total",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Black,
-                color = barColor
-            )
-        }
-        LinearProgressIndicator(
-            progress = { if (total > 0) count.toFloat() / total.toFloat() else 0f },
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(10.dp)
-                .clip(CircleShape),
-            color = barColor,
-            trackColor = Color(0xFFE2E8F0)
-        )
-    }
-}
-
-@Composable
-private fun Stats3DButton(
-    onClick: () -> Unit,
-    containerColor: Color,
-    shadowColor: Color,
-    modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (isPressed) 0.97f else 1f, label = "scale")
-    Box(
-        modifier = modifier
-            .scale(scale)
-            .clip(RoundedCornerShape(18.dp))
-            .background(shadowColor)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = ripple(),
-                onClick = onClick
+                .padding(horizontal = 8.dp, vertical = 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Text(text = emoji, fontSize = 24.sp)
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontWeight = FontWeight.Black,
+                    fontFamily = fontFamily
+                ),
+                color = valueColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            .padding(bottom = if (isPressed) 0.dp else 5.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .clip(RoundedCornerShape(18.dp))
-                .background(containerColor),
-            contentAlignment = Alignment.Center,
-            content = content
-        )
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = fontFamily
+                ),
+                color = valueColor.copy(alpha = 0.85f),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

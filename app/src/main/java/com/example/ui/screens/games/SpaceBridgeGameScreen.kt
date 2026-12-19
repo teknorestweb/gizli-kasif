@@ -36,6 +36,7 @@ import com.example.ui.screens.AppAppearanceState
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.ui.screens.LocalAppDesignPalette
 
 private fun makeSpaceDistractor(correct: String): String {
     return when {
@@ -113,12 +114,13 @@ fun SpaceBridgeGameScreen(
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack, modifier = Modifier.size(52.dp).background(Color.White, RoundedCornerShape(16.dp))) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri", tint = Color(0xFF0F172A))
                 }
                 Spacer(Modifier.width(12.dp))
+                val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                 Column {
-                    Text("Uzay Köprüsü", fontSize = 24.sp, fontWeight = FontWeight.Black)
-                    Text("Doğru meteoru seç, köprüyü kur!", fontSize = 14.sp, color = Color(0xFF64748B))
+                    Text("Uzay Köprüsü", fontSize = 24.sp, fontWeight = FontWeight.Black, color = if (isDarkTheme) Color.White else Color(0xFF1E293B))
+                    Text("Doğru meteoru seç, köprüyü kur!", fontSize = 14.sp, color = if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF64748B))
                 }
             }
             Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1B4B))) {
@@ -163,8 +165,8 @@ fun SpaceBridgeGameScreen(
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).padding(10.dp)) {
-            IconButton(onClick = { selectedLevel = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri") }
-            Text("Adım ${currentIndex + 1}/${questions.size} • ⭐ $sessionStars", fontWeight = FontWeight.Black, fontSize = 14.sp)
+            IconButton(onClick = { selectedLevel = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri", tint = Color(0xFF0F172A)) }
+            Text("Adım ${currentIndex + 1}/${questions.size} • ⭐ $sessionStars", fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color(0xFF1E293B))
         }
 
         Card(
@@ -228,7 +230,7 @@ fun SpaceBridgeGameScreen(
                                 if (isRight) {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                     spaceStatus = "SUCCESS"
-                                    val nextS = streak + 1; val earned = if (nextS >= 3) 2 else 1
+                                    val nextS = streak + 1; val earned = if (nextS >= 3) 6 else 3
                                     streak = nextS; sessionStars += earned; correctCount += 1; lastOk = true; lastStars = earned
                                     onPlaySound(SoundType.DING_DONG); onRecordResult(currentWord.id, true, earned)
                                 } else {

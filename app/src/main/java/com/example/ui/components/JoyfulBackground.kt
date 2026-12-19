@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import com.example.ui.screens.AppAppearanceState
+import com.example.ui.screens.PREMIUM_THEMES
 import kotlin.math.sin
 
 @Composable
@@ -24,7 +25,7 @@ fun JoyfulBackground(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
-    val activeOption = AppAppearanceState.getActiveThemeOption()
+    val activeOption = PREMIUM_THEMES.find { it.id == themeId } ?: AppAppearanceState.getActiveThemeOption()
     val gradientColors = activeOption.gradientColors
     val bubbleColor = activeOption.bubbleColor.copy(alpha = 0.16f)
 

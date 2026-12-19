@@ -1,6 +1,5 @@
 package com.example.ui.screens.games
 
-import android.speech.tts.TextToSpeech
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -59,12 +58,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.WordsData
 import com.example.model.SoundType
+import com.example.ui.screens.LocalAppDesignPalette
 import com.example.model.WordItem
 import com.example.ui.components.FeedbackModal
 import com.example.ui.components.VersionFooter
+import com.example.ui.screens.VoiceAudioManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.util.Locale
 
 private fun buildAudioDistractor(correct: String): String {
     return when {
@@ -90,35 +90,15 @@ fun VoiceDictationGameScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var ttsReady by remember { mutableStateOf(false) }
     var isSpeaking by remember { mutableStateOf(false) }
-    var ttsInstance by remember { mutableStateOf<TextToSpeech?>(null) }
 
-    DisposableEffect(context) {
-        var engine: TextToSpeech? = null
-        engine = TextToSpeech(context) { status ->
-            if (status == TextToSpeech.SUCCESS) {
-                val res = engine?.setLanguage(Locale.forLanguageTag("tr-TR"))
-                engine?.setSpeechRate(0.85f)
-                ttsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
-            } else {
-                ttsReady = false
-            }
-        }
-        ttsInstance = engine
-        onDispose {
-            engine?.stop()
-            engine?.shutdown()
-        }
+    DisposableEffect(Unit) {
+        onDispose { VoiceAudioManager.stopAll() }
     }
 
     fun speakWord(text: String) {
         isSpeaking = true
-        if (ttsReady && ttsInstance != null) {
-            ttsInstance?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "word_utterance")
-        } else {
-            onPlaySound(SoundType.POP)
-        }
+        VoiceAudioManager.speakTurkishSmart(context, text)
         scope.launch {
             delay(850)
             isSpeaking = false
@@ -216,18 +196,19 @@ fun VoiceDictationGameScreen(
                         )
                     }
                     Spacer(Modifier.width(12.dp))
+                    val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                     Column {
                         Text(
                             text = "Sesli Dikte",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Black,
-                            color = Color(0xFF1E293B)
+                            color = if (isDarkTheme) Color.White else Color(0xFF1E293B)
                         )
                         Text(
                             text = "Kulak kesil, doğru yazılışı bul!",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF64748B)
+                            color = if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF64748B)
                         )
                     }
                 }
@@ -558,11 +539,7 @@ fun VoiceDictationGameScreen(
                         }
                         Spacer(Modifier.height(12.dp))
                         Text(
-                            text = if (ttsReady) {
-                                "Tekrar duymak için hoparlöre dokun!"
-                            } else {
-                                "İpucu: ${currentWord.tip}"
-                            },
+                            text = "Tekrar duymak için hoparlöre dokun!",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFF475569),
@@ -593,7 +570,7 @@ fun VoiceDictationGameScreen(
                                 pickedOption = optionText
                                 if (isRight) {
                                     val nextStreak = streak + 1
-                                    val stars = if (nextStreak >= 3) 2 else 1
+                                    val stars = if (nextStreak >= 3) 6 else 3
                                     streak = nextStreak
                                     sessionStars += stars
                                     correctCount += 1

@@ -58,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import com.example.ui.screens.LocalAppDesignPalette
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -170,7 +171,7 @@ fun MemoryMatchGameScreen(
 
         if (firstCard.wordId == secondCard.wordId && firstCard.type != secondCard.type) {
             onPlaySound(SoundType.DING_DONG)
-            val earned = 2
+            val earned = 3
             sessionStars += earned
             onRecordResult(firstCard.wordId, true, earned)
 
@@ -298,16 +299,17 @@ private fun MemoryLevelSelectView(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 MemoryTactileBackButton(onClick = onBack)
+                val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                 Column {
                     Text(
                         text = "Kart Eşleştirme",
                         style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onBackground
                     )
                     Text(
                         text = "Yanlış ve doğru çiftleri bul!",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (isDarkTheme) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

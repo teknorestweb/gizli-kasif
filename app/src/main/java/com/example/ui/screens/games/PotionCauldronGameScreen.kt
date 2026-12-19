@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.WordItem
+import com.example.ui.screens.LocalAppDesignPalette
 import com.example.ui.components.FeedbackModal
 import com.example.ui.components.VersionFooter
 import kotlinx.coroutines.delay
@@ -154,18 +155,19 @@ fun PotionCauldronGameScreen(
                     )
                 }
                 Spacer(Modifier.width(12.dp))
+                val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                 Column {
                     Text(
                         text = "Sihirli İksir Kazanı",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black,
-                        color = Color(0xFF1E293B)
+                        color = if (isDarkTheme) Color.White else Color(0xFF1E293B)
                     )
                     Text(
                         text = "Harfleri doğru sırayla kazana at!",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF64748B)
+                        color = if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF64748B)
                     )
                 }
             }
@@ -343,7 +345,7 @@ fun PotionCauldronGameScreen(
             if (newBuilt == targetWord) {
                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                 val nextStreak = streak + 1
-                val stars = if (nextStreak >= 3) 3 else 2
+                val stars = if (nextStreak >= 3) 6 else 3
                 streak = nextStreak
                 sessionStars += stars
                 correctCount += 1

@@ -58,6 +58,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.example.ui.screens.LocalAppDesignPalette
 import androidx.compose.ui.unit.sp
 import com.example.data.WordsData
 import com.example.model.SoundType
@@ -234,18 +235,19 @@ fun SentenceDetectiveGameScreen(
                         )
                     }
                     Spacer(Modifier.width(12.dp))
+                    val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                     Column {
                         Text(
                             text = "Cümle Dedektifi",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Black,
-                            color = Color(0xFF1E293B)
+                            color = if (isDarkTheme) Color.White else Color(0xFF1E293B)
                         )
                         Text(
                             text = "Cümledeki gizli doğru kelimeyi bul!",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF64748B)
+                            color = if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF64748B)
                         )
                     }
                 }
@@ -606,7 +608,7 @@ fun SentenceDetectiveGameScreen(
                                 if (isRight) {
                                     isFilledCorrectly = true
                                     val nextStreak = streak + 1
-                                    val stars = if (nextStreak >= 3) 2 else 1
+                                    val stars = if (nextStreak >= 3) 6 else 3
                                     streak = nextStreak
                                     sessionStars += stars
                                     correctCount += 1

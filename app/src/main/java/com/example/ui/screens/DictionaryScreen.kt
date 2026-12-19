@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import android.speech.tts.TextToSpeech
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -32,7 +31,7 @@ import com.example.model.WordItem
 import com.example.model.WordStat
 import java.util.Locale
 
-private val TR_LOCALE = Locale("tr", "TR")
+private val TR_LOCALE = Locale.forLanguageTag("tr-TR")
 
 private val FALLBACK_WORDS = listOf(
     WordItem(1, "horuz", "horoz", 1, "İkinci hecede 'o' harfi vardır."),
@@ -96,29 +95,9 @@ fun DictionaryScreen(
     onPlaySound: (String) -> Unit
 ) {
     val context = LocalContext.current
-    var ttsInstance by remember { mutableStateOf<TextToSpeech?>(null) }
-    var ttsReady by remember { mutableStateOf(false) }
-
-    DisposableEffect(context) {
-        var engine: TextToSpeech? = null
-        try {
-            engine = TextToSpeech(context) { status ->
-                if (status == TextToSpeech.SUCCESS) {
-                    val res = engine?.setLanguage(TR_LOCALE)
-                    engine?.setSpeechRate(0.85f)
-                    ttsReady = res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED
-                }
-            }
-            ttsInstance = engine
-        } catch (_: Exception) { ttsReady = false }
-        onDispose { try { engine?.stop(); engine?.shutdown() } catch (_: Exception) {} }
-    }
 
     fun speakWord(text: String) {
-        try {
-            if (ttsReady && ttsInstance != null) ttsInstance?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "d_${text.hashCode()}")
-            else onPlaySound("pop")
-        } catch (_: Exception) { onPlaySound("pop") }
+        VoiceAudioManager.speakTurkishSmart(context, text)
     }
 
     var searchQuery by remember { mutableStateOf("") }

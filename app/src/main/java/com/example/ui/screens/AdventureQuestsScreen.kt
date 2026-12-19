@@ -185,18 +185,19 @@ fun AdventureQuestsScreen(
                     )
                 }
                 Spacer(Modifier.width(12.dp))
+                val isDarkTheme = isDarkLivingTheme(LocalAppAppearance.current.selectedLivingTheme)
                 Column {
                     Text(
                         text = "Macera & Görevler",
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.Black,
-                        color = Color(0xFF1E293B)
+                        color = if (isDarkTheme) Color.White else Color(0xFF1E293B)
                     )
                     Text(
                         text = "Görevleri tamamla, yıldızları kap!",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF64748B)
+                        color = if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF64748B)
                     )
                 }
             }

@@ -22,11 +22,20 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.model.AppConstants
+import com.example.ui.screens.LocalAppAppearance
+import com.example.ui.screens.resolveDynamicCardPalette
 
 @Composable
 fun VersionFooter(
     modifier: Modifier = Modifier
 ) {
+    val appearance = LocalAppAppearance.current
+    val palette = resolveDynamicCardPalette(
+        themeId = appearance.selectedLivingTheme,
+        fontStyleId = appearance.selectedFontStyle,
+        buttonStyleId = appearance.selectedButtonStyle
+    )
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -36,8 +45,8 @@ fun VersionFooter(
     ) {
         Surface(
             shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            color = palette.surfaceColor,
+            border = BorderStroke(1.2.dp, palette.borderColor.copy(alpha = 0.7f)),
             modifier = Modifier.testTag("version_footer_badge")
         ) {
             Row(
@@ -47,14 +56,17 @@ fun VersionFooter(
                 Icon(
                     imageVector = Icons.Rounded.Verified,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = palette.borderColor,
                     modifier = Modifier.size(15.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "Yazım Kâşifi • ${AppConstants.APP_VERSION}",
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = palette.fontFamily
+                    ),
+                    color = palette.titleColor
                 )
             }
         }

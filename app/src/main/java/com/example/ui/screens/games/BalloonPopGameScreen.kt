@@ -58,6 +58,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ui.screens.LocalAppDesignPalette
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -210,7 +211,7 @@ fun BalloonPopGameScreen(
         delay(280L)
         modalIsCorrect = tapped.isCorrect
         modalEarnedStars = if (tapped.isCorrect) {
-            if (streak >= 3) 2 else 1
+            if (streak >= 3) 6 else 3
         } else {
             0
         }
@@ -282,7 +283,7 @@ fun BalloonPopGameScreen(
                             poppedBalloon = tapped
                             if (tapped.isCorrect) {
                                 val nextStreak = streak + 1
-                                val earned = if (nextStreak >= 3) 2 else 1
+                                val earned = if (nextStreak >= 3) 6 else 3
                                 streak = nextStreak
                                 sessionStars += earned
                                 correctCount += 1
@@ -344,16 +345,17 @@ private fun LevelSelectView(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 TactileBackButton(onClick = onBack)
+                val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                 Column {
                     Text(
                         text = "Balon Avcısı",
                         style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onBackground
                     )
                     Text(
                         text = "Doğru yazılı balonu patlat!",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (isDarkTheme) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -478,10 +480,11 @@ private fun GameplayView(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                     Text(
                         text = "Soru ${currentIndex + 1} / $totalQuestions",
                         style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onBackground
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (streak >= 2) {

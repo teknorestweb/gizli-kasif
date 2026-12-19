@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import com.example.model.WordItem
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.ui.screens.LocalAppDesignPalette
 
 @Composable
 fun DuelGameScreen(
@@ -104,7 +105,7 @@ fun DuelGameScreen(
 
         if (isCorrect) {
             onPlaySound("correct")
-            onRecordResult(currentWord.id, true, 1)
+            onRecordResult(currentWord.id, true, 3)
             if (player == 1) {
                 p1Score += 1
                 p1Status = "✅ DOĞRU! (+1 Puan)"
@@ -163,18 +164,19 @@ fun DuelGameScreen(
                     )
                 }
                 Spacer(Modifier.width(12.dp))
+                val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                 Column {
                     Text(
                         text = "Arkadaş Düellosu",
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black,
-                        color = Color(0xFF1E293B)
+                        color = if (isDarkTheme) Color.White else Color(0xFF1E293B)
                     )
                     Text(
                         text = "Aynı telefonda 2 kişilik yarış!",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF64748B)
+                        color = if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF64748B)
                     )
                 }
             }

@@ -23,6 +23,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -37,6 +39,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.model.GameModeInfo
 import com.example.model.WordItem
+import com.example.ui.screens.AppAppearanceState
+import com.example.ui.screens.LocalAppAppearance
+import com.example.ui.screens.LocalAppDesignPalette
 import com.example.ui.theme.AmberContainer
 import com.example.ui.theme.AmberOnContainer
 import com.example.ui.theme.CorrectGreen
@@ -45,6 +50,7 @@ import com.example.ui.theme.CorrectGreenDark
 import com.example.ui.theme.WrongCoral
 import com.example.ui.theme.WrongCoralBg
 import com.example.ui.theme.WrongCoralDark
+import com.example.ui.theme.YazimKasifiTheme
 
 @Composable
 fun GamePreviewDialog(
@@ -52,13 +58,26 @@ fun GamePreviewDialog(
     onDismiss: () -> Unit,
     onGoToDictionary: () -> Unit
 ) {
+    val appearance = LocalAppAppearance.current
+    val designPalette = LocalAppDesignPalette.current
+    val btnShape = RoundedCornerShape(designPalette.cornerRadius)
+    val cardShape = RoundedCornerShape(designPalette.cornerRadius.coerceIn(20.dp, 30.dp))
+    val btnBorder = if (designPalette.buttonBorderColor != null && designPalette.buttonBorderWidth > 0.dp) {
+        BorderStroke(designPalette.buttonBorderWidth, designPalette.buttonBorderColor)
+    } else null
+
     Dialog(onDismissRequest = onDismiss) {
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 8.dp,
-            modifier = Modifier.fillMaxWidth()
+        YazimKasifiTheme(
+            typography = AppAppearanceState.buildAppTypography(appearance.selectedFontStyle)
         ) {
+            ProvideTextStyle(value = TextStyle(fontFamily = designPalette.fontFamily)) {
+                Surface(
+                    shape = cardShape,
+                    color = MaterialTheme.colorScheme.surface,
+                    border = btnBorder,
+                    shadowElevation = 8.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
             Column(
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -117,7 +136,7 @@ fun GamePreviewDialog(
                 )
 
                 Text(
-                    text = "Oyun açılana kadar Sözlük bölümünden 50 kelimenin doğru yazılışını inceleyip favorilerine ekleyebilirsin!",
+                    text = "Oyun açılana kadar Günlük sekmesindeki 3'lü karma görevleri çözerek yıldız toplayabilirsin!",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center
@@ -125,14 +144,15 @@ fun GamePreviewDialog(
 
                 Button(
                     onClick = onGoToDictionary,
-                    shape = RoundedCornerShape(20.dp),
+                    shape = btnShape,
+                    border = btnBorder,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
-                        .testTag("preview_go_dictionary_button")
+                        .testTag("preview_go_daily_button")
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.MenuBook,
@@ -141,14 +161,14 @@ fun GamePreviewDialog(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Sözlükte Çalış",
+                        text = "Günlük Görevlere Git",
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
 
                 OutlinedButton(
                     onClick = onDismiss,
-                    shape = RoundedCornerShape(20.dp),
+                    shape = btnShape,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
@@ -160,6 +180,8 @@ fun GamePreviewDialog(
                     )
                 }
             }
+        }
+        }
         }
     }
 }

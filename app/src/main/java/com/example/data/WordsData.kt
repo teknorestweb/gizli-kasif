@@ -4,20 +4,30 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.DirectionsTransit
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Exposure
 import androidx.compose.material.icons.rounded.FilterVintage
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.HealthAndSafety
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.RocketLaunch
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.ShoppingBasket
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Traffic
 import androidx.compose.ui.graphics.Color
 import com.example.model.GameModeInfo
 import com.example.model.StorePreviewItem
+import com.example.model.SubjectCategory
 import com.example.model.WordItem
 
 object WordsData {
@@ -84,7 +94,8 @@ object WordsData {
             badgeText = "Oyna! • Aktif",
             accentColor = Color(0xFFEC4899),
             containerColor = Color(0xFFFDF2F8),
-            icon = Icons.Rounded.FilterVintage
+            icon = Icons.Rounded.FilterVintage,
+            subCategory = "kelime_yazim"
         ),
         GameModeInfo(
             id = 2,
@@ -94,7 +105,8 @@ object WordsData {
             badgeText = "Oyna! • Aktif",
             accentColor = Color(0xFF4F46E5),
             containerColor = Color(0xFFEEF2FF),
-            icon = Icons.Rounded.RocketLaunch
+            icon = Icons.Rounded.RocketLaunch,
+            subCategory = "kelime_yazim"
         ),
         GameModeInfo(
             id = 3,
@@ -104,7 +116,8 @@ object WordsData {
             badgeText = "Oyna! • Aktif",
             accentColor = Color(0xFFF59E0B),
             containerColor = Color(0xFFFFFBEB),
-            icon = Icons.Rounded.Build
+            icon = Icons.Rounded.Build,
+            subCategory = "kelime_yazim"
         ),
         GameModeInfo(
             id = 4,
@@ -114,7 +127,8 @@ object WordsData {
             badgeText = "Oyna! • Aktif",
             accentColor = Color(0xFF0EA5E9),
             containerColor = Color(0xFFF0F9FF),
-            icon = Icons.Rounded.DirectionsTransit
+            icon = Icons.Rounded.DirectionsTransit,
+            subCategory = "kelime_yazim"
         ),
         GameModeInfo(
             id = 5,
@@ -124,7 +138,8 @@ object WordsData {
             badgeText = "Oyna! • Aktif",
             accentColor = Color(0xFF10B981),
             containerColor = Color(0xFFECFDF5),
-            icon = Icons.Rounded.GridView
+            icon = Icons.Rounded.GridView,
+            subCategory = "okuma_hikaye"
         ),
         GameModeInfo(
             id = 6,
@@ -134,7 +149,8 @@ object WordsData {
             badgeText = "Oyna! • Aktif",
             accentColor = Color(0xFF8B5CF6),
             containerColor = Color(0xFFF5F3FF),
-            icon = Icons.Rounded.Timer
+            icon = Icons.Rounded.Timer,
+            subCategory = "kelime_yazim"
         ),
         GameModeInfo(
             id = 7,
@@ -144,7 +160,8 @@ object WordsData {
             badgeText = "Oyna! • Aktif",
             accentColor = Color(0xFF7C3AED),
             containerColor = Color(0xFFEDE9FE),
-            icon = Icons.Rounded.Search
+            icon = Icons.Rounded.Search,
+            subCategory = "okuma_hikaye"
         ),
         GameModeInfo(
             id = 8,
@@ -154,7 +171,8 @@ object WordsData {
             badgeText = "Oyna! • Aktif",
             accentColor = Color(0xFF0284C7),
             containerColor = Color(0xFFE0F2FE),
-            icon = Icons.AutoMirrored.Rounded.VolumeUp
+            icon = Icons.AutoMirrored.Rounded.VolumeUp,
+            subCategory = "okuma_hikaye"
         ),
         GameModeInfo(
             id = 9,
@@ -164,7 +182,8 @@ object WordsData {
             badgeText = "2 Kişilik • Aktif",
             accentColor = Color(0xFF1E3A8A),
             containerColor = Color(0xFFFEF3C7),
-            icon = Icons.Rounded.EmojiEvents
+            icon = Icons.Rounded.EmojiEvents,
+            subCategory = "kelime_yazim"
         ),
         GameModeInfo(
             id = 10,
@@ -174,7 +193,8 @@ object WordsData {
             badgeText = "Yeni • Sihirli",
             accentColor = Color(0xFF9333EA),
             containerColor = Color(0xFFF3E8FF),
-            icon = Icons.Rounded.Science
+            icon = Icons.Rounded.Science,
+            subCategory = "kelime_yazim"
         ),
         GameModeInfo(
             id = 11,
@@ -184,7 +204,380 @@ object WordsData {
             badgeText = "Yeni • Masal",
             accentColor = Color(0xFFD97706),
             containerColor = Color(0xFFFEF3C7),
-            icon = Icons.Rounded.School
+            icon = Icons.Rounded.School,
+            subCategory = "okuma_hikaye"
+        ),
+        GameModeInfo(
+            id = 12,
+            title = "12. Trafik İşaretleri Dedektifi",
+            subtitle = "Resmi KGM levhalarını tanı, kuralları öğren!",
+            description = "Gerçek resmi trafik işaretlerinin anlamını tahmin et, güvenli trafik kurallarını sesli dinleyerek öğren!",
+            badgeText = "Hayat Bilgisi • Aktif",
+            accentColor = Color(0xFFEA580C),
+            containerColor = Color(0xFFFFEDD5),
+            icon = Icons.Rounded.Traffic,
+            subject = SubjectCategory.LIFE_SCIENCE,
+            subCategory = "trafik_guvenli"
+        ),
+        GameModeInfo(
+            id = 13,
+            title = "13. Roket Matematik",
+            subtitle = "Toplama & çıkarma ile roketini uçur!",
+            description = "2. sınıf toplama ve çıkarma sorularını doğru çözerek roketini uzaya gönder ve yıldız topla!",
+            badgeText = "Matematik • Aktif",
+            accentColor = Color(0xFF4F46E5),
+            containerColor = Color(0xFFE0E7FF),
+            icon = Icons.Rounded.RocketLaunch,
+            subject = SubjectCategory.MATH,
+            subCategory = "sayilar_islem"
+        ),
+        GameModeInfo(
+            id = 14,
+            title = "14. Akıllı Saat Kâşifi",
+            subtitle = "Tam, yarım ve çeyrek saatleri oku!",
+            description = "Analog saat üzerindeki kırmızı akrep ve mavi yelkovana bakarak saatin kaç olduğunu bul!",
+            badgeText = "Matematik • Aktif",
+            accentColor = Color(0xFF0D9488),
+            containerColor = Color(0xFFCCFBF1),
+            icon = Icons.Rounded.Schedule,
+            subject = SubjectCategory.MATH,
+            subCategory = "olcme_geometri"
+        ),
+        GameModeInfo(
+            id = 15,
+            title = "15. Çarpım & Ritmik Balonlar",
+            subtitle = "1-5 çarpım tablosu ve ritmik sayma!",
+            description = "2'şer, 3'er, 4'er, 5'er ritmik sayma ve çarpma balonlarını doğru çözerek patlat!",
+            badgeText = "Matematik • Aktif",
+            accentColor = Color(0xFFDB2777),
+            containerColor = Color(0xFFFCE7F3),
+            icon = Icons.Rounded.Calculate,
+            subject = SubjectCategory.MATH,
+            subCategory = "sayilar_islem"
+        ),
+        GameModeInfo(
+            id = 16,
+            title = "16. Güvenli Hayat & Doğa Kâşifi",
+            subtitle = "112, geri dönüşüm, yönler ve mevsimler!",
+            description = "Acil durumlar, geri dönüşüm, yön bulma, güvenli yolculuk ve mevsimleri eğlenerek öğren!",
+            badgeText = "Hayat Bilgisi • Aktif",
+            accentColor = Color(0xFF16A34A),
+            containerColor = Color(0xFFDCFCE7),
+            icon = Icons.Rounded.Public,
+            subject = SubjectCategory.LIFE_SCIENCE,
+            subCategory = "trafik_guvenli"
+        ),
+        GameModeInfo(
+            id = 17,
+            title = "17. Basamak Değeri & Karşılaştırma",
+            subtitle = "Onluk, birlik ve < > = sembolleri!",
+            description = "Onlar-birler basamağını bul ve sayıları küçüktür, büyüktür, eşittir işaretleriyle karşılaştır!",
+            badgeText = "Matematik • Yeni",
+            accentColor = Color(0xFF0284C7),
+            containerColor = Color(0xFFE0F2FE),
+            icon = Icons.Rounded.Exposure,
+            subject = SubjectCategory.MATH,
+            subCategory = "sayilar_islem"
+        ),
+        GameModeInfo(
+            id = 18,
+            title = "18. Geometrik Şekiller & Paralarımız",
+            subtitle = "Şekilleri tanı, TL ve kuruş hesapla!",
+            description = "Üçgen, kare, dikdörtgen, çember, beşgen ve küpü keşfet; Türk Lirası ve kuruş hesabı yap!",
+            badgeText = "Matematik • Yeni",
+            accentColor = Color(0xFFD97706),
+            containerColor = Color(0xFFFEF3C7),
+            icon = Icons.Rounded.Category,
+            subject = SubjectCategory.MATH,
+            subCategory = "olcme_geometri"
+        ),
+        GameModeInfo(
+            id = 19,
+            title = "19. Sağlıklı Beslenme & Hijyen",
+            subtitle = "Kahvaltı, diş fırçalama ve hijyen!",
+            description = "Sağlıklı beslenme, el yıkama, diş fırçalama, düzenli uyku ve mevsime uygun giyim senaryoları!",
+            badgeText = "Hayat Bilgisi • Yeni",
+            accentColor = Color(0xFF059669),
+            containerColor = Color(0xFFD1FAE5),
+            icon = Icons.Rounded.HealthAndSafety,
+            subject = SubjectCategory.LIFE_SCIENCE,
+            subCategory = "saglik_dunyamiz"
+        ),
+        GameModeInfo(
+            id = 20,
+            title = "20. Mevsimler, Yönler & Bayramlarımız",
+            subtitle = "Ana yönler, 12 ay ve milli günlerimiz!",
+            description = "Kuzey-Güney-Doğu-Batı, 4 mevsim, 29 Ekim, 23 Nisan, 19 Mayıs, 30 Ağustos ve yardımlaşma!",
+            badgeText = "Hayat Bilgisi • Yeni",
+            accentColor = Color(0xFF7C3AED),
+            containerColor = Color(0xFFEDE9FE),
+            icon = Icons.Rounded.Explore,
+            subject = SubjectCategory.LIFE_SCIENCE,
+            subCategory = "saglik_dunyamiz"
+        ),
+        GameModeInfo(
+            id = 21,
+            title = "21. Sebep-Sonuç Canavarları",
+            subtitle = "Doğru sonucu bul, dostunu evrimleştir!",
+            description = "Neden cümlesine uygun sonuç balonunu patlat; yumurtan yavru dosta, ejderhaya ve taçlı efsaneye dönüşsün!",
+            badgeText = "Türkçe • Yeni",
+            accentColor = Color(0xFF9333EA),
+            containerColor = Color(0xFFFAF5FF),
+            icon = Icons.Rounded.AutoAwesome,
+            subject = SubjectCategory.TURKISH,
+            subCategory = "okuma_hikaye"
+        ),
+        GameModeInfo(
+            id = 22,
+            title = "22. Zaman Treni: Olayları Sırala!",
+            subtitle = "Vagonları 1-2-3 oluş sırasına diz!",
+            description = "Karışık verilen olaylara Önce, Sonra ve En Son sırasına göre dokun; treni 8 istasyonda hareket ettir!",
+            badgeText = "Türkçe • Yeni",
+            accentColor = Color(0xFF0284C7),
+            containerColor = Color(0xFFE0F2FE),
+            icon = Icons.Rounded.DirectionsTransit,
+            subject = SubjectCategory.TURKISH,
+            subCategory = "okuma_hikaye"
+        ),
+        GameModeInfo(
+            id = 23,
+            title = "23. Dedektif Baykuş: 5N1K",
+            subtitle = "Gizemi çöz, Elmas Rozet kazan!",
+            description = "Kısa hikâyeleri oku ve dinle; Kim, Ne, Nerede, Ne Zaman, Nasıl, Niçin sorularıyla 8 vakayı çöz!",
+            badgeText = "Türkçe • Yeni",
+            accentColor = Color(0xFFD97706),
+            containerColor = Color(0xFFFEF3C7),
+            icon = Icons.Rounded.Search,
+            subject = SubjectCategory.TURKISH,
+            subCategory = "okuma_hikaye"
+        ),
+        GameModeInfo(
+            id = 24,
+            title = "24. Bağlaç Köprüsü",
+            subtitle = "Doğru bağlacı seç, köprüyü kur!",
+            description = "İki yarım cümleyi çünkü, bu yüzden, için, ama, ve bağlaçlarıyla birleştir; 4 parkurda karşıya geç!",
+            badgeText = "Türkçe • Yeni",
+            accentColor = Color(0xFF0891B2),
+            containerColor = Color(0xFFCFFAFE),
+            icon = Icons.Rounded.Explore,
+            subject = SubjectCategory.TURKISH,
+            subCategory = "okuma_hikaye"
+        ),
+        GameModeInfo(
+            id = 25,
+            title = "25. Sağlıklı Alışkanlıklar Çarkı",
+            subtitle = "Sağlık ve sporda neden-sonuç!",
+            description = "Günlük hayattaki sağlık, hijyen ve spor durumlarının sonucunu tahmin et; Süper Sağlık Kahramanı ol!",
+            badgeText = "Türkçe • Yeni",
+            accentColor = Color(0xFF059669),
+            containerColor = Color(0xFFD1FAE5),
+            icon = Icons.Rounded.HealthAndSafety,
+            subject = SubjectCategory.TURKISH,
+            subCategory = "okuma_hikaye"
+        ),
+        GameModeInfo(
+            id = 26,
+            title = "26. Levha Şekli & KGM Doğrulama",
+            subtitle = "Üçgen, yuvarlak ve mavi kare!",
+            description = "15 resmi KGM levhasının önce şekil/renk sınıfını, ardından doğru adını ve kuralını öğren!",
+            badgeText = "Hayat Bilgisi • Yeni",
+            accentColor = Color(0xFFDC2626),
+            containerColor = Color(0xFFFEE2E2),
+            icon = Icons.Rounded.Traffic,
+            subject = SubjectCategory.LIFE_SCIENCE,
+            subCategory = "trafik_guvenli"
+        ),
+        GameModeInfo(
+            id = 27,
+            title = "27. Onluk Bozma Fabrikası",
+            subtitle = "Onlukları boz, bloklarla çıkar!",
+            description = "Mavi onluk ve turuncu birlik bloklarıyla onluk bozmalı çıkarma işlemlerini görsel olarak çöz!",
+            badgeText = "Matematik • Yeni",
+            accentColor = Color(0xFF2563EB),
+            containerColor = Color(0xFFDBEAFE),
+            icon = Icons.Rounded.Calculate,
+            subject = SubjectCategory.MATH,
+            subCategory = "sayilar_islem"
+        ),
+        GameModeInfo(
+            id = 28,
+            title = "28. Zihinden Çıkarma Sörfçüsü",
+            subtitle = "10'un katlarıyla dalgaları aş!",
+            description = "80 - 30 ve 64 - 10 gibi işlemleri zihinden çöz, sörfçünü Altın Ada'ya ulaştır!",
+            badgeText = "Matematik • Yeni",
+            accentColor = Color(0xFF0284C7),
+            containerColor = Color(0xFFE0F2FE),
+            icon = Icons.Rounded.Exposure,
+            subject = SubjectCategory.MATH,
+            subCategory = "sayilar_islem"
+        ),
+        GameModeInfo(
+            id = 29,
+            title = "29. Gizli Kasa Dedektifi",
+            subtitle = "Kilitli sayıyı bul, kasayı aç!",
+            description = "Toplama ve çıkarma ilişkisiyle verilmeyen çıkan ve eksileni bul; 10 hazine kasasının kilidini aç!",
+            badgeText = "Matematik • Yeni",
+            accentColor = Color(0xFFD97706),
+            containerColor = Color(0xFFFEF3C7),
+            icon = Icons.Rounded.Search,
+            subject = SubjectCategory.MATH,
+            subCategory = "sayilar_islem"
+        ),
+        GameModeInfo(
+            id = 30,
+            title = "30. Besin Piramidi & Öğün Tabağı",
+            subtitle = "Dengeli beslen, güçlü büyü!",
+            description = "Besinleri Yapıcı-Onarıcı, Düzenleyici ve Enerji Verici tabaklara yerleştir; zararlı gıdaları uzak tut!",
+            badgeText = "Hayat Bilgisi • Yeni",
+            accentColor = Color(0xFF16A34A),
+            containerColor = Color(0xFFDCFCE7),
+            icon = Icons.Rounded.HealthAndSafety,
+            subject = SubjectCategory.LIFE_SCIENCE,
+            subCategory = "saglik_dunyamiz"
+        ),
+        GameModeInfo(
+            id = 31,
+            title = "31. Mevsim Sepeti: Meyve & Sebze",
+            subtitle = "Kış ve yaz sepetlerini doldur!",
+            description = "Meyve ve sebzeleri doğru mevsim sepetine yerleştir, vitamin yıldızlarını topla!",
+            badgeText = "Hayat Bilgisi • Yeni",
+            accentColor = Color(0xFFD97706),
+            containerColor = Color(0xFFFEF3C7),
+            icon = Icons.Rounded.FilterVintage,
+            subject = SubjectCategory.LIFE_SCIENCE,
+            subCategory = "saglik_dunyamiz"
+        ),
+        GameModeInfo(
+            id = 32,
+            title = "32. Temizlik & Tasarruf Kahramanı",
+            subtitle = "Su, elektrik ve hijyen görevleri!",
+            description = "Evde ve okulda yapılan 10 davranışı incele; doğru ve tasarruflu mu yoksa israf mı karar ver!",
+            badgeText = "Hayat Bilgisi • Yeni",
+            accentColor = Color(0xFF0284C7),
+            containerColor = Color(0xFFE0F2FE),
+            icon = Icons.Rounded.Public,
+            subject = SubjectCategory.LIFE_SCIENCE,
+            subCategory = "saglik_dunyamiz"
+        ),
+        GameModeInfo(
+            id = 33,
+            title = "33. Pazar Sepeti: 2 Adımlı Problemler",
+            subtitle = "Manav, fırın ve okul servisi problemleri!",
+            description = "10 günlük hayat hikâyesini adım adım çöz; önce ilk işlemi yap, sonra doğru sonuca ulaş!",
+            badgeText = "Matematik • Yeni",
+            accentColor = Color(0xFF2563EB),
+            containerColor = Color(0xFFDBEAFE),
+            icon = Icons.Rounded.ShoppingBasket,
+            subject = SubjectCategory.MATH,
+            subCategory = "sayilar_islem"
+        ),
+        GameModeInfo(
+            id = 34,
+            title = "34. Güvenli Yolculuk Simülatörü",
+            subtitle = "Karşıdan karşıya geçiş ve kaldırım kuralları!",
+            description = "Yaya geçidi, alt-üst geçit, okul servisi ve araç içi güvenlik senaryolarında doğru kararı ver!",
+            badgeText = "Hayat Bilgisi • Yeni",
+            accentColor = Color(0xFF16A34A),
+            containerColor = Color(0xFFDCFCE7),
+            icon = Icons.Rounded.Traffic,
+            subject = SubjectCategory.LIFE_SCIENCE,
+            subCategory = "trafik_guvenli"
+        ),
+        GameModeInfo(
+            id = 35,
+            title = "35. Trafik Işıkları & Polis Ustası",
+            subtitle = "Trafik lambaları ve polis işaretlerini öğren!",
+            description = "Araç ve yaya trafik ışıkları ile trafik polisinin el işaretlerinin anlamlarını öğrenerek trafik ustası ol!",
+            badgeText = "Hayat Bilgisi • Yeni",
+            accentColor = Color(0xFFEA580C),
+            containerColor = Color(0xFFFEF3C7),
+            icon = Icons.Rounded.Traffic,
+            subject = SubjectCategory.LIFE_SCIENCE,
+            subCategory = "trafik_guvenli"
+        ),
+        GameModeInfo(
+            id = 36,
+            title = "36. Colors & Numbers",
+            subtitle = "Renkler ve sayıların İngilizcesini dinle & seç!",
+            description = "Red, Blue, Yellow, One, Two, Ten kelimelerini görsel ve sesli telaffuzla öğren!",
+            badgeText = "İngilizce • Yeni",
+            accentColor = Color(0xFF7C3AED),
+            containerColor = Color(0xFFF3E8FF),
+            icon = Icons.Rounded.Palette,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_colors_numbers"
+        ),
+        GameModeInfo(
+            id = 37,
+            title = "37. Animals & Greetings",
+            subtitle = "Hayvanlar ve günlük selamlaşma kalıpları!",
+            description = "Cat, Dog, Bird, Hello ve Good morning ifadelerini sesli telaffuzla eğlenerek pekiştir!",
+            badgeText = "İngilizce • Yeni",
+            accentColor = Color(0xFFDB2777),
+            containerColor = Color(0xFFFCE7F3),
+            icon = Icons.Rounded.School,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_animals_greetings"
+        ),
+        GameModeInfo(
+            id = 38,
+            title = "38. English Word Builder (Harf Ustası)",
+            subtitle = "Eksik harfi tamamla, okunuşunu dinle!",
+            description = "10 temel İngilizce kelimenin eksik harfini bularak yazılışını ve sesli telaffuzunu öğren!",
+            badgeText = "İngilizce • Yeni",
+            accentColor = Color(0xFF6D28D9),
+            containerColor = Color(0xFFEDE9FE),
+            icon = Icons.Rounded.AutoAwesome,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_colors_numbers"
+        ),
+        GameModeInfo(
+            id = 39,
+            title = "39. Classroom Objects",
+            subtitle = "Sınıf eşyalarının İngilizcesini dinle & seç!",
+            description = "Book, Pencil, School bag, Eraser, Ruler, Desk ve Scissors kelimelerini sesli öğren!",
+            badgeText = "İngilizce • Yeni",
+            accentColor = Color(0xFF0284C7),
+            containerColor = Color(0xFFE0F2FE),
+            icon = Icons.Rounded.School,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_colors_numbers"
+        ),
+        GameModeInfo(
+            id = 40,
+            title = "40. My Body & Face",
+            subtitle = "Vücudumuzun bölümlerini İngilizce öğren!",
+            description = "Head, Eyes, Ears, Nose, Mouth ve Hands kelimelerini doğru seçerek telaffuzunu dinle!",
+            badgeText = "İngilizce • Yeni",
+            accentColor = Color(0xFF0D9488),
+            containerColor = Color(0xFFCCFBF1),
+            icon = Icons.Rounded.HealthAndSafety,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_animals_greetings"
+        ),
+        GameModeInfo(
+            id = 41,
+            title = "41. Yummy Fruits & Food",
+            subtitle = "Meyveler ve içeceklerin İngilizcesini keşfet!",
+            description = "Apple, Banana, Orange, Grapes, Watermelon ve Milk kelimelerini görsel ve sesli çalış!",
+            badgeText = "İngilizce • Yeni",
+            accentColor = Color(0xFFEA580C),
+            containerColor = Color(0xFFFFEDD5),
+            icon = Icons.Rounded.ShoppingBasket,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_colors_numbers"
+        ),
+        GameModeInfo(
+            id = 42,
+            title = "42. My Family & Feelings",
+            subtitle = "Aile bireylerini ve duyguları öğren!",
+            description = "Mother, Father, Sister, Brother ile I am happy / sad cümlelerini eğlenceli quiz ile pekiştir!",
+            badgeText = "İngilizce • Yeni",
+            accentColor = Color(0xFF9333EA),
+            containerColor = Color(0xFFF3E8FF),
+            icon = Icons.Rounded.AutoAwesome,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_animals_greetings"
         )
     )
 

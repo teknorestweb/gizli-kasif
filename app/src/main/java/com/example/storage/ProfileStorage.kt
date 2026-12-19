@@ -21,15 +21,43 @@ import java.util.Locale
 
 private val Context.profileDataStore: DataStore<Preferences> by preferencesDataStore(name = "yazim_kasifi_profile")
 
+data class StoreAppearanceData(
+    val selectedPet: String = "default",
+    val selectedAccessory: String = "acc_none",
+    val selectedLivingTheme: String = "theme_forest",
+    val selectedFontStyle: String = "rounded",
+    val selectedButtonStyle: String = "classic",
+    val selectedBackCardStyle: String = "back_default",
+    val selectedHeaderStyle: String = "hdr_default",
+    val selectedFooterStyle: String = "ftr_default",
+    val ownedCostumes: Set<String> = setOf("default"),
+    val ownedAccessories: Set<String> = setOf("acc_none"),
+    val ownedThemes: Set<String> = setOf("theme_forest"),
+    val ownedFonts: Set<String> = setOf("rounded"),
+    val ownedButtons: Set<String> = setOf("classic"),
+    val ownedBackCards: Set<String> = setOf("back_default"),
+    val ownedHeaders: Set<String> = setOf("hdr_default"),
+    val ownedFooters: Set<String> = setOf("ftr_default")
+)
+
 class ProfileStorage(private val context: Context) {
 
     private val profileKey = stringPreferencesKey("user_profile_json")
     private val customWordsKey = stringPreferencesKey("custom_words_json")
 
+    private val storePrefs by lazy {
+        context.getSharedPreferences("yazim_kasifi_store", Context.MODE_PRIVATE)
+    }
+    private val accPrefs by lazy {
+        context.getSharedPreferences("shop_accessory_prefs", Context.MODE_PRIVATE)
+    }
+
     val profileFlow: Flow<UserProfile> = context.profileDataStore.data.map { prefs ->
         val raw = prefs[profileKey]
         if (raw.isNullOrBlank()) {
-            UserProfile(lastActiveDate = todayString())
+            val bonusAlreadyGiven = storePrefs.getBoolean("welcome_bonus_1000_given", false)
+            val defaultStars = if (!bonusAlreadyGiven) 1000 else 0
+            UserProfile(lastActiveDate = todayString(), totalStars = defaultStars)
         } else {
             decodeProfile(raw)
         }
@@ -38,6 +66,76 @@ class ProfileStorage(private val context: Context) {
     val customWordsFlow: Flow<List<WordItem>> = context.profileDataStore.data.map { prefs ->
         val raw = prefs[customWordsKey]
         if (raw.isNullOrBlank()) emptyList() else decodeCustomWords(raw)
+    }
+
+    fun getStoreAppearance(): StoreAppearanceData {
+        return StoreAppearanceData(
+            selectedPet = storePrefs.getString("equipped_costume", "default") ?: "default",
+            selectedAccessory = accPrefs.getString("selected_accessory", "acc_none") ?: "acc_none",
+            selectedLivingTheme = storePrefs.getString("equipped_theme", "theme_forest") ?: "theme_forest",
+            selectedFontStyle = storePrefs.getString("equipped_font", "rounded") ?: "rounded",
+            selectedButtonStyle = storePrefs.getString("equipped_button_style", "classic") ?: "classic",
+            selectedBackCardStyle = storePrefs.getString("selected_back_card_style", "back_default") ?: "back_default",
+            selectedHeaderStyle = storePrefs.getString("equipped_header_style", "hdr_default") ?: "hdr_default",
+            selectedFooterStyle = storePrefs.getString("equipped_footer_style", "ftr_default") ?: "ftr_default",
+            ownedCostumes = (storePrefs.getStringSet("owned_costumes", setOf("default")) ?: setOf("default")) + "default",
+            ownedAccessories = (accPrefs.getStringSet("owned_accessories", setOf("acc_none")) ?: setOf("acc_none")) + "acc_none",
+            ownedThemes = (storePrefs.getStringSet("owned_themes", setOf("theme_forest")) ?: setOf("theme_forest")) + "theme_forest",
+            ownedFonts = (storePrefs.getStringSet("owned_fonts", setOf("rounded")) ?: setOf("rounded")) + "rounded",
+            ownedButtons = (storePrefs.getStringSet("owned_buttons", setOf("classic")) ?: setOf("classic")) + "classic",
+            ownedBackCards = (storePrefs.getStringSet("owned_back_cards", setOf("back_default")) ?: setOf("back_default")) + "back_default",
+            ownedHeaders = (storePrefs.getStringSet("owned_headers", setOf("hdr_default")) ?: setOf("hdr_default")) + "hdr_default",
+            ownedFooters = (storePrefs.getStringSet("owned_footers", setOf("ftr_default")) ?: setOf("ftr_default")) + "ftr_default"
+        )
+    }
+
+    fun saveSelectedPet(petId: String) {
+        storePrefs.edit().putString("equipped_costume", petId).apply()
+    }
+    fun saveSelectedAccessory(accId: String) {
+        accPrefs.edit().putString("selected_accessory", accId).apply()
+    }
+    fun saveSelectedTheme(themeId: String) {
+        storePrefs.edit().putString("equipped_theme", themeId).apply()
+    }
+    fun saveSelectedFont(fontId: String) {
+        storePrefs.edit().putString("equipped_font", fontId).apply()
+    }
+    fun saveSelectedButtonStyle(btnId: String) {
+        storePrefs.edit().putString("equipped_button_style", btnId).apply()
+    }
+    fun saveSelectedBackCardStyle(cardId: String) {
+        storePrefs.edit().putString("selected_back_card_style", cardId).apply()
+    }
+    fun saveSelectedHeaderStyle(headerId: String) {
+        storePrefs.edit().putString("equipped_header_style", headerId).apply()
+    }
+    fun saveSelectedFooterStyle(footerId: String) {
+        storePrefs.edit().putString("equipped_footer_style", footerId).apply()
+    }
+    fun saveOwnedCostumes(costumes: Set<String>) {
+        storePrefs.edit().putStringSet("owned_costumes", costumes + "default").apply()
+    }
+    fun saveOwnedAccessories(accessories: Set<String>) {
+        accPrefs.edit().putStringSet("owned_accessories", accessories + "acc_none").apply()
+    }
+    fun saveOwnedThemes(themes: Set<String>) {
+        storePrefs.edit().putStringSet("owned_themes", themes + "theme_forest").apply()
+    }
+    fun saveOwnedFonts(fonts: Set<String>) {
+        storePrefs.edit().putStringSet("owned_fonts", fonts + "rounded").apply()
+    }
+    fun saveOwnedButtons(buttons: Set<String>) {
+        storePrefs.edit().putStringSet("owned_buttons", buttons + "classic").apply()
+    }
+    fun saveOwnedBackCards(cards: Set<String>) {
+        storePrefs.edit().putStringSet("owned_back_cards", cards + "back_default").apply()
+    }
+    fun saveOwnedHeaders(headers: Set<String>) {
+        storePrefs.edit().putStringSet("owned_headers", headers + "hdr_default").apply()
+    }
+    fun saveOwnedFooters(footers: Set<String>) {
+        storePrefs.edit().putStringSet("owned_footers", footers + "ftr_default").apply()
     }
 
     suspend fun ensureDailyStreakInitialized() {
@@ -54,9 +152,19 @@ class ProfileStorage(private val context: Context) {
                 else -> 1
             }
 
+            val bonusPrefs = context.getSharedPreferences("yazim_kasifi_store", Context.MODE_PRIVATE)
+            val bonusAlreadyGiven = bonusPrefs.getBoolean("welcome_bonus_1000_given", false)
+            val startingStars = if (!bonusAlreadyGiven) {
+                bonusPrefs.edit().putBoolean("welcome_bonus_1000_given", true).apply()
+                if (current.totalStars == 0) 1000 else current.totalStars
+            } else {
+                current.totalStars
+            }
+
             val updated = current.copy(
                 streak = updatedStreak,
-                lastActiveDate = today
+                lastActiveDate = today,
+                totalStars = startingStars.coerceAtLeast(0)
             )
             prefs[profileKey] = encodeProfile(updated)
         }
@@ -93,7 +201,7 @@ class ProfileStorage(private val context: Context) {
         }
     }
 
-    suspend fun recordAnswer(wordId: Int, isCorrect: Boolean, earnedStars: Int = if (isCorrect) 2 else 0) {
+    suspend fun recordAnswer(wordId: Int, isCorrect: Boolean, earnedStars: Int = if (isCorrect) 3 else 0) {
         val now = System.currentTimeMillis()
         val today = todayString()
         updateProfile { current ->
@@ -106,8 +214,9 @@ class ProfileStorage(private val context: Context) {
             val updatedMap = current.wordStats.toMutableMap().apply {
                 put(wordId, updatedStat)
             }
+            val safeEarned = earnedStars.coerceAtLeast(0)
             current.copy(
-                totalStars = current.totalStars + earnedStars,
+                totalStars = (current.totalStars + safeEarned).coerceAtLeast(0),
                 totalSolved = current.totalSolved + 1,
                 totalCorrect = current.totalCorrect + if (isCorrect) 1 else 0,
                 lastActiveDate = today,
@@ -119,7 +228,7 @@ class ProfileStorage(private val context: Context) {
     suspend fun addBonusStars(stars: Int) {
         if (stars <= 0) return
         updateProfile { current ->
-            current.copy(totalStars = current.totalStars + stars)
+            current.copy(totalStars = (current.totalStars + stars).coerceAtLeast(0))
         }
     }
 
@@ -127,7 +236,7 @@ class ProfileStorage(private val context: Context) {
         if (amount <= 0) return
         updateProfile { current ->
             if (current.totalStars >= amount) {
-                current.copy(totalStars = current.totalStars - amount)
+                current.copy(totalStars = (current.totalStars - amount).coerceAtLeast(0))
             } else {
                 current
             }
@@ -217,8 +326,8 @@ class ProfileStorage(private val context: Context) {
                 playerName = root.optString("playerName", AppConstants.DEFAULT_PLAYER_NAME)
                     .ifBlank { AppConstants.DEFAULT_PLAYER_NAME },
                 hasCompletedOnboarding = root.optBoolean("hasCompletedOnboarding", false),
-                totalStars = root.optInt("totalStars", 0),
-                streak = root.optInt("streak", 1),
+                totalStars = root.optInt("totalStars", 0).coerceAtLeast(0),
+                streak = root.optInt("streak", 1).coerceAtLeast(1),
                 lastActiveDate = root.optString("lastActiveDate", todayString()),
                 totalSolved = root.optInt("totalSolved", 0),
                 totalCorrect = root.optInt("totalCorrect", 0),

@@ -58,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import com.example.ui.screens.LocalAppDesignPalette
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -252,7 +253,7 @@ fun WordMechanicGameScreen(
         delay(if (tapped.isCorrect) 500L else 450L)
         modalIsCorrect = tapped.isCorrect
         modalEarnedStars = if (tapped.isCorrect) {
-            if (streak >= 3) 2 else 1
+            if (streak >= 3) 6 else 3
         } else {
             0
         }
@@ -327,7 +328,7 @@ fun WordMechanicGameScreen(
                             if (tapped.isCorrect) {
                                 isRepaired = true
                                 val nextStreak = streak + 1
-                                val earned = if (nextStreak >= 3) 2 else 1
+                                val earned = if (nextStreak >= 3) 6 else 3
                                 streak = nextStreak
                                 sessionStars += earned
                                 correctCount += 1
@@ -385,16 +386,17 @@ private fun MechanicLevelSelectView(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 MechanicTactileBackButton(onClick = onBack)
+                val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                 Column {
                     Text(
                         text = "Kelime Tamircisi",
                         style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onBackground
+                        color = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onBackground
                     )
                     Text(
                         text = "Bozuk kelimeleri tamir et!",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = if (isDarkTheme) Color(0xFFCBD5E1) else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -528,10 +530,11 @@ private fun MechanicGameplayView(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                         Text(
                             text = "Robot ${currentIndex + 1} / $totalQuestions",
                             style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onBackground
+                            color = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onBackground
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             if (streak >= 2) {
@@ -609,10 +612,11 @@ private fun MechanicGameplayView(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                 Text(
                     text = "Doğru Tamir Anahtarını Seç:",
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
-                    color = MaterialTheme.colorScheme.onBackground
+                    color = if (isDarkTheme) Color.White else MaterialTheme.colorScheme.onBackground
                 )
 
                 Row(

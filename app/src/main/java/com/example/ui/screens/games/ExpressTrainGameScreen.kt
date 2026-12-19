@@ -34,6 +34,7 @@ import com.example.ui.components.FeedbackModal
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.ui.screens.LocalAppDesignPalette
 
 private data class TrainQ(val word: WordItem, val shownText: String, val isShownCorrect: Boolean)
 
@@ -98,18 +99,19 @@ fun ExpressTrainGameScreen(
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack, modifier = Modifier.size(52.dp).background(Color.White, RoundedCornerShape(16.dp))) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri", tint = Color(0xFF0F172A))
                 }
                 Spacer(Modifier.width(12.dp))
+                val isDarkTheme = LocalAppDesignPalette.current.isDarkTheme
                 Column {
-                    Text("Hızlı Tren", fontSize = 24.sp, fontWeight = FontWeight.Black)
-                    Text("Doğru bildikçe vagonlar uzasın!", fontSize = 14.sp, color = Color(0xFF64748B))
+                    Text("Hızlı Tren", fontSize = 24.sp, fontWeight = FontWeight.Black, color = if (isDarkTheme) Color.White else Color(0xFF1E293B))
+                    Text("Doğru bildikçe vagonlar uzasın!", fontSize = 14.sp, color = if (isDarkTheme) Color(0xFFCBD5E1) else Color(0xFF64748B))
                 }
             }
             Card(shape = RoundedCornerShape(24.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFCCFBF1))) {
                 Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🚂🚃🚃🚃", fontSize = 40.sp)
-                    Text("Her doğruda yeni vagon eklenir, yanlışta vagonlar ayrılır!", fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    Text("Her doğruda yeni vagon eklenir, yanlışta vagonlar ayrılır!", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF134E4A), textAlign = TextAlign.Center)
                 }
             }
             listOf(1 to "🚉 1. Seviye", 2 to "🚄 2. Seviye", 3 to "⚡ 3. Seviye", null to "🎲 Karışık").forEach { (lvl, label) ->
@@ -155,7 +157,7 @@ fun ExpressTrainGameScreen(
             val nextWagons = wagons + q.word.correct
             wagons = nextWagons
             if (nextWagons.size > maxWagons) maxWagons = nextWagons.size
-            val earned = if (nextWagons.size >= 3) 2 else 1
+            val earned = if (nextWagons.size >= 3) 6 else 3
             stars += earned; correctCount += 1; lastOk = true; lastStars = earned
             onPlaySound(SoundType.DING_DONG); onRecordResult(q.word.id, true, earned)
         } else {
@@ -170,8 +172,8 @@ fun ExpressTrainGameScreen(
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(18.dp)).padding(10.dp)) {
-            IconButton(onClick = { selectedLevel = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri") }
-            Text("Soru ${currentIndex + 1}/${questions.size} • 🚃 ${wagons.size} Vagon • ⭐ $stars", fontWeight = FontWeight.Black, fontSize = 14.sp)
+            IconButton(onClick = { selectedLevel = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Geri", tint = Color(0xFF0F172A)) }
+            Text("Soru ${currentIndex + 1}/${questions.size} • 🚃 ${wagons.size} Vagon • ⭐ $stars", fontWeight = FontWeight.Black, fontSize = 14.sp, color = Color(0xFF0F172A))
         }
 
         // Dinamik Uzayan Tren Alanı
