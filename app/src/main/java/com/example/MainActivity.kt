@@ -66,6 +66,13 @@ import com.example.ui.screens.games.EnglishColorsNumbersGameScreen
 import com.example.ui.screens.games.EnglishFamilyFeelingsGameScreen
 import com.example.ui.screens.games.EnglishFruitsFoodGameScreen
 import com.example.ui.screens.games.EnglishWordBuilderGameScreen
+import com.example.ui.screens.games.HairSalonStudioGameScreen
+import com.example.ui.screens.games.MagicEyesExplorerGameScreen
+import com.example.ui.screens.games.BodyMapPinpointGameScreen
+import com.example.ui.screens.games.AvatarLookBuilderGameScreen
+import com.example.ui.screens.games.RobotBodyDoctorGameScreen
+import com.example.ui.screens.games.TraceAndSpellWordsGameScreen
+import com.example.ui.screens.games.SimonSaysBodyRushGameScreen
 import com.example.ui.screens.games.ExpressTrainGameScreen
 import com.example.ui.screens.games.HealthyHabitsWheelGameScreen
 import com.example.ui.screens.games.HealthyLivingGameScreen
@@ -977,6 +984,125 @@ fun YazimKasifiApp(
                 }
                 GameType.ENGLISH_FAMILY_FEELINGS.id -> {
                     EnglishFamilyFeelingsGameScreen(
+                        onAddStars = { starsEarned ->
+                            viewModel.addStars(starsEarned)
+                        },
+                        onPlaySound = { soundKey ->
+                            val soundType = when (soundKey) {
+                                "correct" -> SoundType.DING_DONG
+                                "wrong" -> SoundType.BOING
+                                "win" -> SoundType.LEVEL_COMPLETE
+                                else -> SoundType.POP
+                            }
+                            viewModel.playSound(soundType)
+                        },
+                        onBack = { viewModel.closeActiveGame() }
+                    )
+                }
+                GameType.ENGLISH_HAIR_SALON.id -> {
+                    HairSalonStudioGameScreen(
+                        onAddStars = { starsEarned ->
+                            viewModel.addStars(starsEarned)
+                        },
+                        onPlaySound = { soundKey ->
+                            val soundType = when (soundKey) {
+                                "correct" -> SoundType.DING_DONG
+                                "wrong" -> SoundType.BOING
+                                "win" -> SoundType.LEVEL_COMPLETE
+                                else -> SoundType.POP
+                            }
+                            viewModel.playSound(soundType)
+                        },
+                        onBack = { viewModel.closeActiveGame() }
+                    )
+                }
+                GameType.ENGLISH_MAGIC_EYES.id -> {
+                    MagicEyesExplorerGameScreen(
+                        onAddStars = { starsEarned ->
+                            viewModel.addStars(starsEarned)
+                        },
+                        onPlaySound = { soundKey ->
+                            val soundType = when (soundKey) {
+                                "correct" -> SoundType.DING_DONG
+                                "wrong" -> SoundType.BOING
+                                "win" -> SoundType.LEVEL_COMPLETE
+                                else -> SoundType.POP
+                            }
+                            viewModel.playSound(soundType)
+                        },
+                        onBack = { viewModel.closeActiveGame() }
+                    )
+                }
+                GameType.ENGLISH_BODY_MAP_PINPOINT.id -> {
+                    BodyMapPinpointGameScreen(
+                        onAddStars = { starsEarned ->
+                            viewModel.addStars(starsEarned)
+                        },
+                        onPlaySound = { soundKey ->
+                            val soundType = when (soundKey) {
+                                "correct" -> SoundType.DING_DONG
+                                "wrong" -> SoundType.BOING
+                                "win" -> SoundType.LEVEL_COMPLETE
+                                else -> SoundType.POP
+                            }
+                            viewModel.playSound(soundType)
+                        },
+                        onBack = { viewModel.closeActiveGame() }
+                    )
+                }
+                GameType.ENGLISH_AVATAR_DETECTIVE.id -> {
+                    AvatarLookBuilderGameScreen(
+                        onAddStars = { starsEarned ->
+                            viewModel.addStars(starsEarned)
+                        },
+                        onPlaySound = { soundKey ->
+                            val soundType = when (soundKey) {
+                                "correct" -> SoundType.DING_DONG
+                                "wrong" -> SoundType.BOING
+                                "win" -> SoundType.LEVEL_COMPLETE
+                                else -> SoundType.POP
+                            }
+                            viewModel.playSound(soundType)
+                        },
+                        onBack = { viewModel.closeActiveGame() }
+                    )
+                }
+                GameType.ENGLISH_ROBOT_DOCTOR.id -> {
+                    RobotBodyDoctorGameScreen(
+                        onAddStars = { starsEarned ->
+                            viewModel.addStars(starsEarned)
+                        },
+                        onPlaySound = { soundKey ->
+                            val soundType = when (soundKey) {
+                                "correct" -> SoundType.DING_DONG
+                                "wrong" -> SoundType.BOING
+                                "win" -> SoundType.LEVEL_COMPLETE
+                                else -> SoundType.POP
+                            }
+                            viewModel.playSound(soundType)
+                        },
+                        onBack = { viewModel.closeActiveGame() }
+                    )
+                }
+                GameType.ENGLISH_TRACE_SPELL.id -> {
+                    TraceAndSpellWordsGameScreen(
+                        onAddStars = { starsEarned ->
+                            viewModel.addStars(starsEarned)
+                        },
+                        onPlaySound = { soundKey ->
+                            val soundType = when (soundKey) {
+                                "correct" -> SoundType.DING_DONG
+                                "wrong" -> SoundType.BOING
+                                "win" -> SoundType.LEVEL_COMPLETE
+                                else -> SoundType.POP
+                            }
+                            viewModel.playSound(soundType)
+                        },
+                        onBack = { viewModel.closeActiveGame() }
+                    )
+                }
+                GameType.ENGLISH_SIMON_SAYS_ARENA.id -> {
+                    SimonSaysBodyRushGameScreen(
                         onAddStars = { starsEarned ->
                             viewModel.addStars(starsEarned)
                         },

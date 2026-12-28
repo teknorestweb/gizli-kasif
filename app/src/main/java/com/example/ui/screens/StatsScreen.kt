@@ -203,7 +203,7 @@ fun StatsScreen(
             SubjectBarData("📚 Türkçe", "16 Oyun", turkishPct, if (isDarkTheme) Color(0xFFA78BFA) else Color(0xFF7C3AED)),
             SubjectBarData("🔢 Matematik", "9 Oyun", mathPct, if (isDarkTheme) Color(0xFF60A5FA) else Color(0xFF2563EB)),
             SubjectBarData("🌍 Hayat B.", "10 Oyun", lifePct, if (isDarkTheme) Color(0xFF4ADE80) else Color(0xFF16A34A)),
-            SubjectBarData("🇬🇧 İngilizce", "7 Oyun", englishPct, if (isDarkTheme) Color(0xFFF472B6) else Color(0xFFDB2777))
+            SubjectBarData("🇬🇧 İngilizce", "14 Oyun", englishPct, if (isDarkTheme) Color(0xFFF472B6) else Color(0xFFDB2777))
         )
     }
 
@@ -235,7 +235,7 @@ fun StatsScreen(
             📚 Türkçe (16 Oyun): %$turkishPct
             🔢 Matematik (9 Oyun): %$mathPct
             🌍 Hayat Bilgisi (10 Oyun): %$lifePct
-            🇬🇧 İngilizce (7 Oyun): %$englishPct
+            🇬🇧 İngilizce (14 Oyun): %$englishPct
         """.trimIndent()
         val intent = Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"

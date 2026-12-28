@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 
 object AppConstants {
-    const val APP_VERSION = "v1.3.07"
+    const val APP_VERSION = "v1.5.03"
     const val DEFAULT_PLAYER_NAME = "Minik Kâşif"
 }
 
@@ -58,7 +58,14 @@ enum class GameType(val id: Int) {
     ENGLISH_CLASSROOM_OBJECTS(39),
     ENGLISH_BODY_PARTS(40),
     ENGLISH_FRUITS_FOOD(41),
-    ENGLISH_FAMILY_FEELINGS(42);
+    ENGLISH_FAMILY_FEELINGS(42),
+    ENGLISH_HAIR_SALON(43),
+    ENGLISH_MAGIC_EYES(44),
+    ENGLISH_BODY_MAP_PINPOINT(45),
+    ENGLISH_AVATAR_DETECTIVE(46),
+    ENGLISH_ROBOT_DOCTOR(47),
+    ENGLISH_TRACE_SPELL(48),
+    ENGLISH_SIMON_SAYS_ARENA(49);
 
     companion object {
         fun fromId(id: Int?): GameType? = entries.firstOrNull { it.id == id }

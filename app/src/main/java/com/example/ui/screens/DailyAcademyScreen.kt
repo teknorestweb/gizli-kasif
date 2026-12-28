@@ -708,7 +708,7 @@ fun DailyAcademyScreen(
                         fontFamily = cardPalette.fontFamily
                     )
                     SubjectProgressRow(
-                        label = "🇬🇧 İngilizce (7 Oyun)",
+                        label = "🇬🇧 İngilizce (14 Oyun)",
                         percent = englishPct,
                         color = if (isDarkTheme) Color(0xFFC084FC) else Color(0xFF7C3AED),
                         trackColor = if (isDarkTheme) cardPalette.badgeBgColor else Color(0xFFF3E8FF),
@@ -727,7 +727,7 @@ fun DailyAcademyScreen(
                         ⭐ Toplam Yıldız: $totalStars
                         🔥 Günlük Çalışma Serisi: $streakDays Gün
                         🏆 Açılan Başarı Kupası: $unlockedCount / 12
-                        📚 Türkçe (16 Oyun) • 🔢 Matematik (9 Oyun) • 🌍 Hayat Bilgisi (10 Oyun) • 🇬🇧 İngilizce (7 Oyun)
+                        📚 Türkçe (16 Oyun) • 🔢 Matematik (9 Oyun) • 🌍 Hayat Bilgisi (10 Oyun) • 🇬🇧 İngilizce (14 Oyun)
                         Tüm 2. sınıf müfredat etkinlikleri düzenli olarak çalışılmaktadır!
                     """.trimIndent()
                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
@@ -860,7 +860,7 @@ fun DailyAcademyScreen(
         Tactile3DCard(
             emoji = "📊",
             title = "Veli & Öğretmen Karnesi",
-            subtitle = "📚 Türkçe (16) • 🔢 Matematik (9) • 🌍 Hayat (10) • 🇬🇧 İngilizce (7) gelişim özeti ve tek tıkla paylaşım.",
+            subtitle = "📚 Türkçe (16) • 🔢 Matematik (9) • 🌍 Hayat (10) • 🇬🇧 İngilizce (14) gelişim özeti ve tek tıkla paylaşım.",
             badgeText = "Karneyi Aç →",
             surfaceColor = cardPalette.surfaceColor,
             shadowColor = cardPalette.shadowColor,

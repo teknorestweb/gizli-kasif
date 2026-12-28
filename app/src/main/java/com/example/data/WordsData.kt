@@ -578,6 +578,90 @@ object WordsData {
             icon = Icons.Rounded.AutoAwesome,
             subject = SubjectCategory.ENGLISH,
             subCategory = "eng_animals_greetings"
+        ),
+        GameModeInfo(
+            id = 43,
+            title = "43. Hair Salon: Styles & Colors",
+            subtitle = "Saç şekilleri ve renklerini aynada tanı!",
+            description = "Long, short, curly, straight, wavy ile blond, brown, black, grey saç modellerini sesli öğren!",
+            badgeText = "Theme 3 • Yeni",
+            accentColor = Color(0xFFDB2777),
+            containerColor = Color(0xFFFDF2F8),
+            icon = Icons.Rounded.AutoAwesome,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_theme3_body_eyes_hair"
+        ),
+        GameModeInfo(
+            id = 44,
+            title = "44. Magic Eyes: Colors & Plural",
+            subtitle = "Göz renkleri ve tekil/çoğul (eye / eyes)!",
+            description = "Blue, green, brown ve hazel eyes renklerini göz kırpan canlı Canvas sahnede keşfet!",
+            badgeText = "Theme 3 • Yeni",
+            accentColor = Color(0xFF0284C7),
+            containerColor = Color(0xFFF0F9FF),
+            icon = Icons.Rounded.Palette,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_theme3_body_eyes_hair"
+        ),
+        GameModeInfo(
+            id = 45,
+            title = "45. Body Map 1-14 (Vücut Haritası)",
+            subtitle = "Numaralı oku takip et, vücut bölümünü bul!",
+            description = "Tam boy çocuk figüründeki 1-14 numaralı bölgeleri (hair, head, eye, ear, nose, mouth, shoulder, arm, finger, hand, knee, leg, foot, toe) sesli öğren!",
+            badgeText = "Theme 3 • Yeni",
+            accentColor = Color(0xFF0D9488),
+            containerColor = Color(0xFFF0FDFA),
+            icon = Icons.Rounded.HealthAndSafety,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_theme3_body_eyes_hair"
+        ),
+        GameModeInfo(
+            id = 46,
+            title = "46. Avatar Detective (Saç & Göz Dedektifi)",
+            subtitle = "Saç + göz rengi tarifinden doğru karakteri seç!",
+            description = "İngilizce saç şekli, rengi ve göz rengi kombinasyonlarını 3 canlı 3D portre kartı arasından bul!",
+            badgeText = "Theme 3 • Yeni",
+            accentColor = Color(0xFF7C3AED),
+            containerColor = Color(0xFFF5F3FF),
+            icon = Icons.Rounded.AutoAwesome,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_theme3_body_eyes_hair"
+        ),
+        GameModeInfo(
+            id = 47,
+            title = "47. Robot Body Doctor (Biyonik Tamir)",
+            subtitle = "Arızalı robot parçasını bul, robotu zıplat!",
+            description = "Biyonik oyuncak robotta radar halkasıyla işaretli vücut bölümlerini (shoulder, knee, arm, hand, finger, leg, foot, toe, head, eye, ear, mouth) tamir et!",
+            badgeText = "Theme 3 • Yeni",
+            accentColor = Color(0xFFEA580C),
+            containerColor = Color(0xFFFFF7ED),
+            icon = Icons.Rounded.HealthAndSafety,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_theme3_body_eyes_hair"
+        ),
+        GameModeInfo(
+            id = 48,
+            title = "48. Trace & Spell (Harf Defteri)",
+            subtitle = "4 çizgili defterde eksik harfleri tamamla!",
+            description = "Theme 3 kelimelerini ilkokul güzel yazı defterinde ahşap harf taşlarıyla yazarak ve sesli dinleyerek öğren!",
+            badgeText = "Theme 3 • Yeni",
+            accentColor = Color(0xFFB45309),
+            containerColor = Color(0xFFFFFBEB),
+            icon = Icons.Rounded.AutoAwesome,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_theme3_body_eyes_hair"
+        ),
+        GameModeInfo(
+            id = 49,
+            title = "⚡ Simon Says: Body & Hair Arena",
+            subtitle = "Işıklı yarışma sahnesinde 16 karma görevi yakala!",
+            description = "Theme 3 final arenasında Body Parts (14) ve Eyes & Hair (15) kelimelerini sesli komutlarla, dönen enerji halkasında ve 2x2 hızlı 3D kartlarla tekrar et!",
+            badgeText = "Theme 3 • Final",
+            accentColor = Color(0xFF6366F1),
+            containerColor = Color(0xFFEEF2FF),
+            icon = Icons.Rounded.AutoAwesome,
+            subject = SubjectCategory.ENGLISH,
+            subCategory = "eng_theme3_body_eyes_hair"
         )
     )
 

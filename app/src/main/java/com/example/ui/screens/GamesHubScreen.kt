@@ -384,6 +384,15 @@ private fun buildSubCategorySections(
             container = Color(0xFFFCE7F3),
             border = Color(0xFFF472B6),
             games = emptyList()
+        )),
+        Triple("eng_theme3_body_eyes_hair", SubjectCategory.ENGLISH, SubCategorySection(
+            key = "eng_theme3_body_eyes_hair",
+            title = "🧒 Theme 3: Body, Eyes & Hair",
+            summary = "Vücut bölümleri, göz & saç renkleri, robot doktor, harf defteri ve Simon Says final arenası (7 oyun)",
+            accent = Color(0xFF0284C7),
+            container = Color(0xFFE0F2FE),
+            border = Color(0xFF38BDF8),
+            games = emptyList()
         ))
     )
 
@@ -747,6 +756,13 @@ private fun gameEmojiById(gameId: Int): String = when (gameId) {
     40 -> "🧑"
     41 -> "🍎"
     42 -> "👨‍👩‍👧‍👦"
+    43 -> "💇‍♀️"
+    44 -> "👁️"
+    45 -> "🧒"
+    46 -> "🎨"
+    47 -> "🤖"
+    48 -> "✏️"
+    49 -> "⚡"
     else -> "🎮"
 }
 
